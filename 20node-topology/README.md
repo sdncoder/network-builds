@@ -87,6 +87,41 @@ show bgp ipv4 unicast           # 172.16.1.0/24 to 172.16.20.0/24
 
 On a route reflector (`clab-backbone20-N7` or `-N17`), `show bgp ipv4 unicast summary` shows 19 peers.
 
+## Open up data center nodes
+
+To watch all four data centers at once, open vtysh on N1, N4, N16 and N20 in a 2x2 tmux grid. Save this as `open_dc_nodes.sh` inside the VM (install tmux first if needed: `sudo apt install -y tmux`):
+
+```bash
+#!/bin/bash
+# open_dc_nodes.sh: vtysh into the four data center nodes in a 2x2 tmux grid
+LAB=clab-backbone20
+NODES=(N1 N4 N16 N20)   # Seattle, Chicago, Albuquerque, Miami
+S=backbone
+
+tmux new-session -d -s $S "sudo docker exec -it $LAB-${NODES[0]} vtysh"
+tmux split-window -h -t $S "sudo docker exec -it $LAB-${NODES[1]} vtysh"
+tmux split-window -v -t $S:0.0 "sudo docker exec -it $LAB-${NODES[2]} vtysh"
+tmux split-window -v -t $S:0.1 "sudo docker exec -it $LAB-${NODES[3]} vtysh"
+tmux select-layout -t $S tiled
+tmux attach -t $S
+```
+
+```bash
+chmod +x open_dc_nodes.sh
+sudo -v                 # cache sudo once so the panes don't each prompt
+./open_dc_nodes.sh
+```
+
+Change `NODES=(...)` to open any other four routers, for example the route reflectors `(N7 N17 N1 N20)`.
+
+| tmux keys | What |
+|-----------|------|
+| `Ctrl-b` + arrow | move between panes |
+| `Ctrl-b z` | zoom the current pane (again to restore) |
+| `Ctrl-b :setw synchronize-panes on` | type into all four nodes at once, for example `show isis neighbor` (`off` to stop) |
+| `Ctrl-b d` | detach; `tmux attach -t backbone` to come back |
+| `tmux kill-session -t backbone` | close all four |
+
 DC to DC reachability, loopback to loopback:
 
 ```bash
