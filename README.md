@@ -1,1 +1,44 @@
 # network-builds
+
+Lab builds for the backbone network models, run with containerlab and FRR on a Mac.
+
+## Orb setup
+
+Lab host: an Ubuntu VM in OrbStack on the Mac, running Docker, containerlab and the FRR router image.
+
+| Step | What | Status |
+|------|------|--------|
+| 1 | Install OrbStack | Done |
+| 2 | Create the Linux VM | Done |
+| 3 | Install Docker and containerlab | Done |
+| 4 | Pull the FRR image | Done |
+
+### Step 1: Install OrbStack (on the Mac)
+
+```bash
+brew install --cask orbstack
+open -a OrbStack          # finish the first-run prompts
+```
+
+In OrbStack's Settings, set the memory limit to about 8 GB.
+
+### Step 2: Create the Linux VM and open a shell
+
+```bash
+orb create ubuntu clab
+orb -m clab               # you are now inside Ubuntu
+```
+
+### Step 3: Install Docker and containerlab (inside the VM)
+
+```bash
+curl -sL https://containerlab.dev/setup | sudo -E bash -s "all"
+containerlab version
+```
+
+### Step 4: Pull the FRR image
+
+```bash
+sudo docker pull quay.io/frrouting/frr:10.2.1
+sudo docker image inspect quay.io/frrouting/frr:10.2.1 -f '{{.Architecture}}'   # should print arm64 on Apple Silicon
+```
