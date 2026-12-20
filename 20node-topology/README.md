@@ -34,6 +34,13 @@ With metric = route km, these are the best paths (checked in a test run, see bel
 
 Two of these differ from the model's primary paths because plain IS-IS lets a path cross another DC, which the model's diverse-path rule does not: N1-N20 runs through N16 Albuquerque, and N16-N20 takes Dallas-Houston rather than the model's 5-hop primary. Pinning DC-to-DC traffic to the model's A/B paths needs traffic engineering (for example SR-MPLS policies), which this lab does not do yet.
 
+## Notes
+
+- **Shortest paths can cross a DC.** Plain IS-IS lets a DC-to-DC path transit another DC, which the model's diverse-path rule does not allow. N1-N20 (Seattle to Miami) runs through N16 Albuquerque, and N16-N20 takes Dallas-Houston instead of the model's primary. Pinning DC traffic to the model's two diverse paths needs traffic engineering (for example SR-MPLS policies), not in this lab yet.
+- **IS-IS config order matters.** FRR rejects an interface `isis metric` above 63 until `metric-style wide` is set, so each `frr.conf` puts `router isis CORE` before the interfaces. Keep that order if you edit the configs by hand.
+- **Route reflectors** are N7 Denver and N17 Washington DC: transit nodes, one per coast, not data centers. Change `RRS` in `build_lab.py` to move them.
+- **Test status.** Checked with FRR 8.4 in Linux network namespaces (see [How it was checked](#how-it-was-checked)); not yet run in containerlab.
+
 ## Files
 
 | File | What |
