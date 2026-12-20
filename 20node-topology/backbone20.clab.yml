@@ -1,0 +1,164 @@
+name: backbone20
+
+topology:
+  kinds:
+    linux:
+      image: quay.io/frrouting/frr:10.2.1
+
+  nodes:
+    N1:   # Seattle, data center
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N1/frr.conf:/etc/frr/frr.conf
+    N2:   # San Francisco, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N2/frr.conf:/etc/frr/frr.conf
+    N3:   # Los Angeles, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N3/frr.conf:/etc/frr/frr.conf
+    N4:   # Chicago, data center
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N4/frr.conf:/etc/frr/frr.conf
+    N5:   # Phoenix, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N5/frr.conf:/etc/frr/frr.conf
+    N6:   # Salt Lake City, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N6/frr.conf:/etc/frr/frr.conf
+    N7:   # Denver, transit, BGP RR
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N7/frr.conf:/etc/frr/frr.conf
+    N8:   # Dallas, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N8/frr.conf:/etc/frr/frr.conf
+    N9:   # Houston, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N9/frr.conf:/etc/frr/frr.conf
+    N10:   # Kansas City, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N10/frr.conf:/etc/frr/frr.conf
+    N11:   # Minneapolis, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N11/frr.conf:/etc/frr/frr.conf
+    N12:   # St. Louis, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N12/frr.conf:/etc/frr/frr.conf
+    N13:   # Nashville, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N13/frr.conf:/etc/frr/frr.conf
+    N14:   # Atlanta, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N14/frr.conf:/etc/frr/frr.conf
+    N15:   # Cleveland, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N15/frr.conf:/etc/frr/frr.conf
+    N16:   # Albuquerque, data center
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N16/frr.conf:/etc/frr/frr.conf
+    N17:   # Washington DC, transit, BGP RR
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N17/frr.conf:/etc/frr/frr.conf
+    N18:   # New York, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N18/frr.conf:/etc/frr/frr.conf
+    N19:   # Boston, transit
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N19/frr.conf:/etc/frr/frr.conf
+    N20:   # Miami, data center
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/N20/frr.conf:/etc/frr/frr.conf
+
+  links:
+    - endpoints: ["N1:eth1", "N2:eth1"]   # link 1, Seattle - San Francisco, 1422 km
+    - endpoints: ["N1:eth2", "N3:eth1"]   # link 2, Seattle - Los Angeles, 2010 km
+    - endpoints: ["N1:eth3", "N6:eth1"]   # link 3, Seattle - Salt Lake City, 1464 km
+    - endpoints: ["N1:eth4", "N7:eth1"]   # link 4, Seattle - Denver, 2133 km
+    - endpoints: ["N2:eth2", "N3:eth2"]   # link 5, San Francisco - Los Angeles, 727 km
+    - endpoints: ["N2:eth3", "N6:eth2"]   # link 6, San Francisco - Salt Lake City, 1254 km
+    - endpoints: ["N3:eth3", "N5:eth1"]   # link 7, Los Angeles - Phoenix, 747 km
+    - endpoints: ["N4:eth1", "N11:eth1"]   # link 8, Chicago - Minneapolis, 742 km
+    - endpoints: ["N4:eth2", "N12:eth1"]   # link 9, Chicago - St. Louis, 549 km
+    - endpoints: ["N4:eth3", "N13:eth1"]   # link 10, Chicago - Nashville, 832 km
+    - endpoints: ["N4:eth4", "N15:eth1"]   # link 11, Chicago - Cleveland, 643 km
+    - endpoints: ["N5:eth2", "N8:eth1"]   # link 12, Phoenix - Dallas, 1850 km
+    - endpoints: ["N5:eth3", "N16:eth1"]   # link 13, Phoenix - Albuquerque, 689 km
+    - endpoints: ["N6:eth3", "N7:eth2"]   # link 14, Salt Lake City - Denver, 775 km
+    - endpoints: ["N7:eth3", "N10:eth1"]   # link 15, Denver - Kansas City, 1165 km
+    - endpoints: ["N7:eth4", "N16:eth2"]   # link 16, Denver - Albuquerque, 700 km
+    - endpoints: ["N8:eth2", "N9:eth1"]   # link 17, Dallas - Houston, 471 km
+    - endpoints: ["N8:eth3", "N12:eth2"]   # link 18, Dallas - St. Louis, 1146 km
+    - endpoints: ["N8:eth4", "N16:eth3"]   # link 19, Dallas - Albuquerque, 1227 km
+    - endpoints: ["N9:eth2", "N10:eth2"]   # link 20, Houston - Kansas City, 1353 km
+    - endpoints: ["N9:eth3", "N20:eth1"]   # link 21, Houston - Miami, 2024 km
+    - endpoints: ["N10:eth3", "N11:eth2"]   # link 22, Kansas City - Minneapolis, 861 km
+    - endpoints: ["N10:eth4", "N16:eth4"]   # link 23, Kansas City - Albuquerque, 1507 km
+    - endpoints: ["N11:eth3", "N19:eth1"]   # link 24, Minneapolis - Boston, 2345 km
+    - endpoints: ["N12:eth3", "N13:eth2"]   # link 25, St. Louis - Nashville, 531 km
+    - endpoints: ["N13:eth3", "N14:eth1"]   # link 26, Nashville - Atlanta, 449 km
+    - endpoints: ["N14:eth2", "N17:eth1"]   # link 27, Atlanta - Washington DC, 1135 km
+    - endpoints: ["N14:eth3", "N20:eth2"]   # link 28, Atlanta - Miami, 1269 km
+    - endpoints: ["N15:eth2", "N17:eth2"]   # link 29, Cleveland - Washington DC, 635 km
+    - endpoints: ["N15:eth3", "N19:eth2"]   # link 30, Cleveland - Boston, 1149 km
+    - endpoints: ["N17:eth3", "N18:eth1"]   # link 31, Washington DC - New York, 425 km
+    - endpoints: ["N17:eth4", "N20:eth3"]   # link 32, Washington DC - Miami, 1939 km
+    - endpoints: ["N18:eth2", "N19:eth3"]   # link 33, New York - Boston, 398 km
+    - endpoints: ["N18:eth3", "N20:eth4"]   # link 34, New York - Miami, 2285 km
