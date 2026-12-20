@@ -6,7 +6,7 @@ Lab builds for the backbone network models, run with containerlab and FRR on a M
 
 | Build | Description |
 |-------|-------------|
-| [10node-backbone-frr](10node-backbone-frr/) | 10-node backbone with FRR routers in containerlab |
+| [10node-backbone-frr](10node-backbone-frr/) | 10 FRR routers, 17 links (3+ per node), IS-IS L2 and iBGP with route reflectors |
 
 ## Orb setup
 
