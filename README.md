@@ -2,6 +2,12 @@
 
 Lab builds for the backbone network models, run with containerlab and FRR on a Mac.
 
+## Builds
+
+| Build | Description |
+|-------|-------------|
+| [10node-backbone-frr](10node-backbone-frr/) | 10-node backbone with FRR routers in containerlab |
+
 ## Orb setup
 
 Lab host: an Ubuntu VM in OrbStack on the Mac, running Docker, containerlab and the FRR router image.
