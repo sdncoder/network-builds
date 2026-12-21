@@ -4,6 +4,31 @@
 
 ![2-spine 6-leaf EVPN/VXLAN lab](topology.png)
 
+## Quick start (inside the OrbStack VM)
+
+```bash
+orb -m clab                                        # shell into the Ubuntu VM
+cd network-builds && git pull                      # get the latest lab files
+cd 2spine-6leaf-topology
+sudo containerlab deploy -t evpn-vxlan.clab.yml    # wait about 30 s for BGP
+sudo -v && ./open_fabric.sh                        # vtysh on all 8 nodes in tmux
+```
+
+`open_fabric.sh` opens one tmux window with 8 panes, one per FRR node:
+
+| Pane | Node | Role | ASN | Loopback / VTEP |
+|------|------|------|-----|-----------------|
+| top 1 | spine1 | spine | 65000 | 10.0.0.1 |
+| top 2 | spine2 | spine | 65000 | 10.0.0.2 |
+| top 3 | leaf1 | leaf (h1, h2) | 65001 | 10.0.1.1 |
+| top 4 | leaf2 | leaf (h3, h4) | 65002 | 10.0.1.2 |
+| bottom 1 | leaf3 | leaf (h5, h6) | 65003 | 10.0.1.3 |
+| bottom 2 | leaf4 | leaf (h7, h8) | 65004 | 10.0.1.4 |
+| bottom 3 | leaf5 | leaf (h9, h10) | 65005 | 10.0.1.5 |
+| bottom 4 | leaf6 | leaf (h11, h12) | 65006 | 10.0.1.6 |
+
+The first time only, also run `sudo docker pull nicolaka/netshoot:v0.13` (host image) and `sudo apt install -y tmux`. Details in [Run it](#run-it-inside-the-orbstack-vm) and [Open up all fabric nodes](#open-up-all-fabric-nodes).
+
 ## Design
 
 | Item | Value |
