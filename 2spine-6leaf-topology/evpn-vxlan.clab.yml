@@ -1,0 +1,172 @@
+name: evpn-vxlan
+
+topology:
+  kinds:
+    linux:
+      image: quay.io/frrouting/frr:10.2.1
+
+  nodes:
+    spine1:   # spine, AS 65000
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/spine1/frr.conf:/etc/frr/frr.conf
+    spine2:   # spine, AS 65000
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/spine2/frr.conf:/etc/frr/frr.conf
+    leaf1:   # leaf, AS 65001, VTEP 10.0.1.1
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/leaf1/frr.conf:/etc/frr/frr.conf
+        - configs/leaf1/evpn.sh:/root/evpn.sh
+      exec:
+        - sh /root/evpn.sh
+    leaf2:   # leaf, AS 65002, VTEP 10.0.1.2
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/leaf2/frr.conf:/etc/frr/frr.conf
+        - configs/leaf2/evpn.sh:/root/evpn.sh
+      exec:
+        - sh /root/evpn.sh
+    leaf3:   # leaf, AS 65003, VTEP 10.0.1.3
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/leaf3/frr.conf:/etc/frr/frr.conf
+        - configs/leaf3/evpn.sh:/root/evpn.sh
+      exec:
+        - sh /root/evpn.sh
+    leaf4:   # leaf, AS 65004, VTEP 10.0.1.4
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/leaf4/frr.conf:/etc/frr/frr.conf
+        - configs/leaf4/evpn.sh:/root/evpn.sh
+      exec:
+        - sh /root/evpn.sh
+    leaf5:   # leaf, AS 65005, VTEP 10.0.1.5
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/leaf5/frr.conf:/etc/frr/frr.conf
+        - configs/leaf5/evpn.sh:/root/evpn.sh
+      exec:
+        - sh /root/evpn.sh
+    leaf6:   # leaf, AS 65006, VTEP 10.0.1.6
+      kind: linux
+      binds:
+        - configs/daemons:/etc/frr/daemons
+        - configs/vtysh.conf:/etc/frr/vtysh.conf
+        - configs/leaf6/frr.conf:/etc/frr/frr.conf
+        - configs/leaf6/evpn.sh:/root/evpn.sh
+      exec:
+        - sh /root/evpn.sh
+    h1:   # leaf1 eth3, VLAN 10 / VNI 10010
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.10.1/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.10.254
+    h2:   # leaf1 eth4, VLAN 20 / VNI 10020
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.20.2/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.20.254
+    h3:   # leaf2 eth3, VLAN 10 / VNI 10010
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.10.3/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.10.254
+    h4:   # leaf2 eth4, VLAN 20 / VNI 10020
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.20.4/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.20.254
+    h5:   # leaf3 eth3, VLAN 10 / VNI 10010
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.10.5/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.10.254
+    h6:   # leaf3 eth4, VLAN 20 / VNI 10020
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.20.6/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.20.254
+    h7:   # leaf4 eth3, VLAN 10 / VNI 10010
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.10.7/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.10.254
+    h8:   # leaf4 eth4, VLAN 20 / VNI 10020
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.20.8/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.20.254
+    h9:   # leaf5 eth3, VLAN 10 / VNI 10010
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.10.9/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.10.254
+    h10:   # leaf5 eth4, VLAN 20 / VNI 10020
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.20.10/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.20.254
+    h11:   # leaf6 eth3, VLAN 10 / VNI 10010
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.10.11/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.10.254
+    h12:   # leaf6 eth4, VLAN 20 / VNI 10020
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 192.168.20.12/24 dev eth1
+        - ip route add 192.168.0.0/16 via 192.168.20.254
+
+  links:
+    - endpoints: ["spine1:eth1", "leaf1:eth1"]   # link 1, 100G
+    - endpoints: ["spine2:eth1", "leaf1:eth2"]   # link 2, 100G
+    - endpoints: ["spine1:eth2", "leaf2:eth1"]   # link 3, 100G
+    - endpoints: ["spine2:eth2", "leaf2:eth2"]   # link 4, 100G
+    - endpoints: ["spine1:eth3", "leaf3:eth1"]   # link 5, 100G
+    - endpoints: ["spine2:eth3", "leaf3:eth2"]   # link 6, 100G
+    - endpoints: ["spine1:eth4", "leaf4:eth1"]   # link 7, 100G
+    - endpoints: ["spine2:eth4", "leaf4:eth2"]   # link 8, 100G
+    - endpoints: ["spine1:eth5", "leaf5:eth1"]   # link 9, 100G
+    - endpoints: ["spine2:eth5", "leaf5:eth2"]   # link 10, 100G
+    - endpoints: ["spine1:eth6", "leaf6:eth1"]   # link 11, 100G
+    - endpoints: ["spine2:eth6", "leaf6:eth2"]   # link 12, 100G
+    - endpoints: ["leaf1:eth3", "h1:eth1"]   # VLAN 10
+    - endpoints: ["leaf1:eth4", "h2:eth1"]   # VLAN 20
+    - endpoints: ["leaf2:eth3", "h3:eth1"]   # VLAN 10
+    - endpoints: ["leaf2:eth4", "h4:eth1"]   # VLAN 20
+    - endpoints: ["leaf3:eth3", "h5:eth1"]   # VLAN 10
+    - endpoints: ["leaf3:eth4", "h6:eth1"]   # VLAN 20
+    - endpoints: ["leaf4:eth3", "h7:eth1"]   # VLAN 10
+    - endpoints: ["leaf4:eth4", "h8:eth1"]   # VLAN 20
+    - endpoints: ["leaf5:eth3", "h9:eth1"]   # VLAN 10
+    - endpoints: ["leaf5:eth4", "h10:eth1"]   # VLAN 20
+    - endpoints: ["leaf6:eth3", "h11:eth1"]   # VLAN 10
+    - endpoints: ["leaf6:eth4", "h12:eth1"]   # VLAN 20

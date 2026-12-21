@@ -8,6 +8,7 @@ Lab builds for the backbone network models, run with containerlab and FRR on a M
 |-------|-------------|
 | [10node-backbone-frr](10node-backbone-frr/) | 10 FRR routers, 17 links (3+ per node), IS-IS L2 and iBGP with route reflectors |
 | [20node-topology](20node-topology/) | 20 FRR routers on the 20-node, 4-DC model (DCs N1, N4, N16, N20), 34 x 100G links, IS-IS L2 with route-km metrics and iBGP with route reflectors |
+| [2spine-6leaf-topology](2spine-6leaf-topology/) | 2 spines, 6 leaves (12 x 100G), 12 hosts: FRR BGP EVPN over VXLAN, eBGP underlay, L2 VNIs 10010/10020 and L3 VNI 50001 with anycast gateway |
 
 ## Orb setup
 
