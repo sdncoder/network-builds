@@ -45,6 +45,7 @@ Each host has a route for `192.168.0.0/16` via its anycast gateway and keeps its
 | `configs/vtysh.conf` | integrated vtysh config |
 | `address_plan.md` | loopbacks, ASNs, every fabric link and every host |
 | `topology.png` | the drawing above |
+| `open_fabric.sh` | tmux script: vtysh on spine1, spine2 and leaf1 to leaf6 in 8 panes (see [Open up all fabric nodes](#open-up-all-fabric-nodes)) |
 | `build_lab.py` | generates all of the above. Change `LEAVES`, `L2VNIS` or the addressing and run `python3 build_lab.py` (needs `matplotlib`) |
 
 ## Run it (inside the OrbStack VM)
@@ -91,6 +92,31 @@ sudo docker exec clab-evpn-vxlan-leaf1 ip -d link show vni10010        # vxlan i
 sudo docker exec clab-evpn-vxlan-leaf1 bridge fdb show dev vni10010    # remote MACs and 00:00:00:00:00:00 flood entries per VTEP
 sudo docker exec clab-evpn-vxlan-leaf1 ip -br addr show vrf TENANT1    # br10 .254, br20 .254
 ```
+
+## Open up all fabric nodes
+
+`open_fabric.sh` opens vtysh on both spines and all six leaves in one tmux window, 8 panes in two rows, with the node name on each pane's border:
+
+```
+spine1 | spine2 | leaf1 | leaf2
+leaf3  | leaf4  | leaf5 | leaf6
+```
+
+```bash
+sudo apt install -y tmux        # once, if needed
+sudo -v                         # cache sudo so the 8 panes don't each prompt
+./open_fabric.sh                # from 2spine-6leaf-topology/, after deploy
+```
+
+Run it again to re-attach. `CMD=bash ./open_fabric.sh` opens a shell on each node instead of vtysh. Make the terminal window wide (about 200 columns) so 4 panes fit side by side.
+
+| tmux keys | What |
+|-----------|------|
+| `Ctrl-b` + arrow | move between panes |
+| `Ctrl-b z` | zoom the current pane (again to restore) |
+| `Ctrl-b :setw synchronize-panes on` | type into all 8 nodes at once, for example `show bgp summary` or `show evpn vni` (`off` to stop) |
+| `Ctrl-b d` | detach; `./open_fabric.sh` or `tmux attach -t fabric` to come back |
+| `tmux kill-session -t fabric` | close all 8 |
 
 ## Send traffic
 
