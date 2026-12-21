@@ -21,6 +21,16 @@ IMAGE = "quay.io/frrouting/frr:10.2.1"
 ASN = 65000
 RRS = ("N7", "N17")           # BGP route reflectors: Denver (west), Washington DC (east)
 DCS = ("N1", "N4", "N16", "N20")
+# Data center networks: each DC router gets a dummy interface dc0 with
+# 172.16.<n>.1/24, announced in iBGP with two standard communities: 65000:1000
+# (any data center) and 65000:1<nnn> (this data center, e.g. 65000:1016 for N16).
+# Non-DC routers keep a 172.16.<n>.0/24 blackhole as a stand-in prefix.
+DC_IF = "dc0"
+DC_ALL_COMM = f"{ASN}:1000"
+
+
+def dc_comm(n):
+    return f"{ASN}:{1000 + int(n[1:])}"
 
 # node: (metro, lat, lon)
 SITES = {
@@ -101,6 +111,11 @@ def build():
               "        - configs/daemons:/etc/frr/daemons",
               "        - configs/vtysh.conf:/etc/frr/vtysh.conf",
               f"        - configs/{n}/frr.conf:/etc/frr/frr.conf"]
+        if n in DCS:
+            # dummy interface for the DC network; zebra adds 172.16.<n>.1/24
+            # from frr.conf as soon as the interface appears
+            t += ["      exec:", f"        - ip link add {DC_IF} type dummy",
+                  f"        - ip link set {DC_IF} up"]
     t += ["", "  links:"]
     for k, a, ia, _, b, ib, _, km in link_rows:
         t.append(f'    - endpoints: ["{a}:{ia}", "{b}:{ib}"]   # link {k}, '
@@ -117,8 +132,10 @@ def build():
         lo = f"10.0.0.{i}"
         c = ["frr version 10.2.1", "frr defaults traditional", f"hostname {n}",
              "log syslog informational", "service integrated-vtysh-config",
-             "ip forwarding", "!",
-             f"ip route 172.16.{i}.0/24 blackhole", "!",
+             "ip forwarding", "!"]
+        if n not in DCS:
+            c += [f"ip route 172.16.{i}.0/24 blackhole", "!"]
+        c += [
              # router isis comes before the interfaces: an interface metric over 63
              # is only accepted once metric-style wide is set
              "router isis CORE", f" net 49.0001.0000.0000.{i:04d}.00",
@@ -133,6 +150,10 @@ def build():
                   f" ip address {ip}", " ip router isis CORE",
                   " isis network point-to-point", " isis circuit-type level-2-only",
                   f" isis metric {km}", "exit", "!"]
+        if n in DCS:
+            c += [f"interface {DC_IF}",
+                  f" description {SITES[n][0]} data center network (dummy, created by containerlab exec)",
+                  f" ip address 172.16.{i}.1/24", "exit", "!"]
         c += [f"router bgp {ASN}", f" bgp router-id {lo}",
               " no bgp default ipv4-unicast", " bgp log-neighbor-changes"]
         if n in RRS:
@@ -143,10 +164,21 @@ def build():
         for p in peers:
             c.append(f" neighbor 10.0.0.{num(p)} peer-group IBGP")
         c += [" !", " address-family ipv4 unicast",
-              f"  network 172.16.{i}.0/24", "  neighbor IBGP activate"]
+              f"  network 172.16.{i}.0/24"
+              + (" route-map DC-NETWORK" if n in DCS else ""),
+              "  neighbor IBGP activate"]
         if n in RRS:
             c.append("  neighbor IBGP route-reflector-client")
-        c += [" exit-address-family", "exit", "!", "end"]
+        c += [" exit-address-family", "exit", "!"]
+        if n in DCS:
+            # community lists for every DC, so any DC can match the others' routes
+            for d in DCS:
+                c.append(f"bgp community-list standard DC-{d} seq 5 permit {dc_comm(d)}")
+            c += [f"bgp community-list standard DC-ALL seq 5 permit {DC_ALL_COMM}", "!",
+                  "route-map DC-NETWORK permit 10",
+                  f" description tag {SITES[n][0]} DC network",
+                  f" set community {DC_ALL_COMM} {dc_comm(n)}", "exit", "!"]
+        c.append("end")
         (cfg / n).mkdir(exist_ok=True)
         (cfg / n / "frr.conf").write_text("\n".join(c) + "\n")
 
@@ -218,6 +250,11 @@ LABEL_OFF = {"Chicago": (0.4, 1.35), "Boston": (0.9, 1.0), "New York": (2.6, -0.
              "Denver": (0, 1.3), "Houston": (-1.6, -0.9)}
 
 
+# DC labels are three lines, so they sit further from the node
+DC_LABEL_OFF = {"Seattle": (6.6, 0.9), "Chicago": (-1.0, 2.3), "Albuquerque": (-5.4, 1.5),
+                "Miami": (-6.8, 0.0)}
+
+
 def draw():
     import matplotlib
     matplotlib.use("Agg")
@@ -243,8 +280,10 @@ def draw():
         ax.text(x, y, n, fontsize=8.5, ha="center", va="center", zorder=5,
                 color="white" if (dc or rr) else "#1a1a1a", fontweight="bold")
         name = SITES[n][0]
-        dx, dy = LABEL_OFF.get(name, (0, -1.25))
+        dx, dy = (DC_LABEL_OFF if dc else LABEL_OFF).get(name, (0, -1.25))
         txt = f"{name}{' (DC)' if dc else ''}{' (BGP RR)' if rr else ''}\n10.0.0.{num(n)}"
+        if dc:
+            txt += f"\n{DC_IF} 172.16.{num(n)}.1/24, {dc_comm(n)}"
         ax.text(x + dx, y + dy, txt, fontsize=7.5, ha="center", va="center", zorder=5,
                 color="#2a6fdb" if dc else ("#c05621" if rr else "#444444"),
                 fontweight="bold" if dc else "normal",
@@ -253,6 +292,8 @@ def draw():
                  f"data centers at N1, N4, N16, N20\n"
                  f"IS-IS L2 (area 49.0001, metric = route km)  ·  iBGP AS {ASN}, "
                  f"route reflectors {RRS[0]} Denver and {RRS[1]} Washington DC\n"
+                 f"DC networks on {DC_IF} 172.16.<n>.1/24, BGP communities {DC_ALL_COMM} (any DC) "
+                 f"+ {ASN}:1<nnn> (that DC)\n"
                  f"(small circles are link numbers; link k uses 10.1.k.0/31, see address_plan.md)",
                  fontsize=12)
     ax.set_xlim(-126, -66)

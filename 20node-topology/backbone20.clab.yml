@@ -12,6 +12,9 @@ topology:
         - configs/daemons:/etc/frr/daemons
         - configs/vtysh.conf:/etc/frr/vtysh.conf
         - configs/N1/frr.conf:/etc/frr/frr.conf
+      exec:
+        - ip link add dc0 type dummy
+        - ip link set dc0 up
     N2:   # San Francisco, transit
       kind: linux
       binds:
@@ -30,6 +33,9 @@ topology:
         - configs/daemons:/etc/frr/daemons
         - configs/vtysh.conf:/etc/frr/vtysh.conf
         - configs/N4/frr.conf:/etc/frr/frr.conf
+      exec:
+        - ip link add dc0 type dummy
+        - ip link set dc0 up
     N5:   # Phoenix, transit
       kind: linux
       binds:
@@ -102,6 +108,9 @@ topology:
         - configs/daemons:/etc/frr/daemons
         - configs/vtysh.conf:/etc/frr/vtysh.conf
         - configs/N16/frr.conf:/etc/frr/frr.conf
+      exec:
+        - ip link add dc0 type dummy
+        - ip link set dc0 up
     N17:   # Washington DC, transit, BGP RR
       kind: linux
       binds:
@@ -126,6 +135,9 @@ topology:
         - configs/daemons:/etc/frr/daemons
         - configs/vtysh.conf:/etc/frr/vtysh.conf
         - configs/N20/frr.conf:/etc/frr/frr.conf
+      exec:
+        - ip link add dc0 type dummy
+        - ip link set dc0 up
 
   links:
     - endpoints: ["N1:eth1", "N2:eth1"]   # link 1, Seattle - San Francisco, 1422 km
