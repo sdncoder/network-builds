@@ -250,6 +250,11 @@ LABEL_OFF = {"Chicago": (0.4, 1.35), "Boston": (0.9, 1.0), "New York": (2.6, -0.
              "Denver": (0, 1.3), "Houston": (-1.6, -0.9)}
 
 
+# DC labels are three lines, so they sit further from the node
+DC_LABEL_OFF = {"Seattle": (6.6, 0.9), "Chicago": (-1.0, 2.3), "Albuquerque": (-5.4, 1.5),
+                "Miami": (-6.8, 0.0)}
+
+
 def draw():
     import matplotlib
     matplotlib.use("Agg")
@@ -275,8 +280,10 @@ def draw():
         ax.text(x, y, n, fontsize=8.5, ha="center", va="center", zorder=5,
                 color="white" if (dc or rr) else "#1a1a1a", fontweight="bold")
         name = SITES[n][0]
-        dx, dy = LABEL_OFF.get(name, (0, -1.25))
+        dx, dy = (DC_LABEL_OFF if dc else LABEL_OFF).get(name, (0, -1.25))
         txt = f"{name}{' (DC)' if dc else ''}{' (BGP RR)' if rr else ''}\n10.0.0.{num(n)}"
+        if dc:
+            txt += f"\n{DC_IF} 172.16.{num(n)}.1/24, {dc_comm(n)}"
         ax.text(x + dx, y + dy, txt, fontsize=7.5, ha="center", va="center", zorder=5,
                 color="#2a6fdb" if dc else ("#c05621" if rr else "#444444"),
                 fontweight="bold" if dc else "normal",
@@ -285,6 +292,8 @@ def draw():
                  f"data centers at N1, N4, N16, N20\n"
                  f"IS-IS L2 (area 49.0001, metric = route km)  ·  iBGP AS {ASN}, "
                  f"route reflectors {RRS[0]} Denver and {RRS[1]} Washington DC\n"
+                 f"DC networks on {DC_IF} 172.16.<n>.1/24, BGP communities {DC_ALL_COMM} (any DC) "
+                 f"+ {ASN}:1<nnn> (that DC)\n"
                  f"(small circles are link numbers; link k uses 10.1.k.0/31, see address_plan.md)",
                  fontsize=12)
     ax.set_xlim(-126, -66)
