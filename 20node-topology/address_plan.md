@@ -34,3 +34,12 @@
 | 32 | N17 Washington DC eth4 | 10.1.32.0/31 | N20 Miami eth3 | 10.1.32.1/31 | 1,939 |
 | 33 | N18 New York eth2 | 10.1.33.0/31 | N19 Boston eth3 | 10.1.33.1/31 | 398 |
 | 34 | N18 New York eth3 | 10.1.34.0/31 | N20 Miami eth4 | 10.1.34.1/31 | 2,285 |
+
+| Host | Role | Address | Router port | Router address |
+|------|------|---------|-------------|------|
+| web4 | web server | 172.16.104.10/24 | N4 Chicago eth5 | 172.16.104.1/24 |
+| web16 | web server | 172.16.116.10/24 | N16 Albuquerque eth5 | 172.16.116.1/24 |
+| dns7 | DNS server | 172.16.107.10/24 | N7 Denver eth5 | 172.16.107.1/24 |
+| dns17 | DNS server | 172.16.117.10/24 | N17 Washington DC eth5 | 172.16.117.1/24 |
+| client2 | client | 172.16.102.10/24 | N2 San Francisco eth4 | 172.16.102.1/24 |
+| client18 | client | 172.16.118.10/24 | N18 New York eth4 | 172.16.118.1/24 |

@@ -142,6 +142,78 @@ topology:
       exec:
         - ip link add dc0 type dummy
         - ip link set dc0 up
+    web4:   # web server at N4 Chicago
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      binds:
+        - configs/web4/www:/www:ro
+      exec:
+        - ip addr add 172.16.104.10/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.104.1
+        - ip route add 10.0.0.0/8 via 172.16.104.1
+        - httpd -p 80 -h /www
+    web16:   # web server at N16 Albuquerque
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      binds:
+        - configs/web16/www:/www:ro
+      exec:
+        - ip addr add 172.16.116.10/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.116.1
+        - ip route add 10.0.0.0/8 via 172.16.116.1
+        - httpd -p 80 -h /www
+    dns7:   # DNS server at N7 Denver
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 172.16.107.10/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.107.1
+        - ip route add 10.0.0.0/8 via 172.16.107.1
+    pdns7:   # PowerDNS, on dns7's address
+      kind: linux
+      image: powerdns/pdns-auth-50:5.0.11
+      network-mode: container:dns7
+      startup-delay: 5   # lets the host's network come up first
+      binds:
+        - configs/dns/pdns.conf:/etc/powerdns/pdns.conf:ro
+        - configs/dns/named.conf:/etc/powerdns/named.conf:ro
+        - configs/dns/app.lab.zone:/etc/powerdns/app.lab.zone:ro
+    dns17:   # DNS server at N17 Washington DC
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      exec:
+        - ip addr add 172.16.117.10/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.117.1
+        - ip route add 10.0.0.0/8 via 172.16.117.1
+    pdns17:   # PowerDNS, on dns17's address
+      kind: linux
+      image: powerdns/pdns-auth-50:5.0.11
+      network-mode: container:dns17
+      startup-delay: 5   # lets the host's network come up first
+      binds:
+        - configs/dns/pdns.conf:/etc/powerdns/pdns.conf:ro
+        - configs/dns/named.conf:/etc/powerdns/named.conf:ro
+        - configs/dns/app.lab.zone:/etc/powerdns/app.lab.zone:ro
+    client2:   # client at N2 San Francisco
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      binds:
+        - configs/client/resolv.conf:/etc/resolv.conf:ro
+        - glb_watch.sh:/usr/local/bin/glb_watch:ro
+      exec:
+        - ip addr add 172.16.102.10/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.102.1
+        - ip route add 10.0.0.0/8 via 172.16.102.1
+    client18:   # client at N18 New York
+      kind: linux
+      image: nicolaka/netshoot:v0.13
+      binds:
+        - configs/client/resolv.conf:/etc/resolv.conf:ro
+        - glb_watch.sh:/usr/local/bin/glb_watch:ro
+      exec:
+        - ip addr add 172.16.118.10/24 dev eth1
+        - ip route add 172.16.0.0/16 via 172.16.118.1
+        - ip route add 10.0.0.0/8 via 172.16.118.1
 
   links:
     - endpoints: ["N1:eth1", "N2:eth1"]   # link 1, Seattle - San Francisco, 1422 km
@@ -178,3 +250,9 @@ topology:
     - endpoints: ["N17:eth4", "N20:eth3"]   # link 32, Washington DC - Miami, 1939 km
     - endpoints: ["N18:eth2", "N19:eth3"]   # link 33, New York - Boston, 398 km
     - endpoints: ["N18:eth3", "N20:eth4"]   # link 34, New York - Miami, 2285 km
+    - endpoints: ["N4:eth5", "web4:eth1"]   # web server, 172.16.104.0/24
+    - endpoints: ["N16:eth5", "web16:eth1"]   # web server, 172.16.116.0/24
+    - endpoints: ["N7:eth5", "dns7:eth1"]   # DNS server, 172.16.107.0/24
+    - endpoints: ["N17:eth5", "dns17:eth1"]   # DNS server, 172.16.117.0/24
+    - endpoints: ["N2:eth4", "client2:eth1"]   # client, 172.16.102.0/24
+    - endpoints: ["N18:eth4", "client18:eth1"]   # client, 172.16.118.0/24
