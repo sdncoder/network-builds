@@ -123,6 +123,70 @@ sudo docker exec clab-backbone20-client18 dig +short @172.16.107.10 region.app.l
 sudo docker exec clab-backbone20-client2 curl -s http://app.lab                     # web4 N4 Chicago 172.16.104.10
 ```
 
+### dig and curl: what each does
+
+A client reaches `http://app.lab` in two steps, and each tool tests one of them:
+
+| | `dig` | `curl` |
+|---|---|---|
+| Question it answers | Which address does the name give? | Does the web server answer, and which one? |
+| Talks to | a DNS server (dns7 or dns17), port 53 | first DNS to look up the name, then the web server, port 80 |
+| In this lab it shows | where DNS steering sends the client | which data center the client really reaches |
+| Does not show | whether the web server works | which DNS server answered, or the TTL |
+
+Use `dig` first, then `curl`. Open a shell on a client to run the commands below, and type `exit` to leave:
+
+```bash
+sudo docker exec -it clab-backbone20-client2 bash
+```
+
+**dig**
+
+| Command | What it does |
+|---|---|
+| `dig app.lab` | the full answer, from the first server in `/etc/resolv.conf` that replies (dns7, then dns17) |
+| `dig +short app.lab` | only the address |
+| `dig +short @172.16.117.10 app.lab` | asks one DNS server, here dns17. Use it to compare the two servers |
+| `dig +noall +answer app.lab` | only the answer line, with the TTL |
+| `dig +short web16.app.lab` | the plain record for web16, with no steering or health check |
+
+In the full answer, look at these lines:
+
+```
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 32588
+app.lab.		5	IN	A	172.16.104.10
+;; SERVER: 172.16.107.10#53(172.16.107.10) (UDP)
+```
+
+- `status`: `NOERROR` is good. `NXDOMAIN` means the name does not exist.
+- `5`: the TTL, the seconds a client may keep this answer before it asks again.
+- `172.16.104.10`: the address, here web4.
+- `SERVER`: the DNS server that answered, here dns7.
+
+`WARNING: recursion requested but not available` is normal here. These servers only answer for `app.lab`.
+
+**curl**
+
+| Command | What it does |
+|---|---|
+| `curl -s http://app.lab` | gets the page. It names the web server: `web4 N4 Chicago 172.16.104.10`. `-s` hides the progress meter |
+| `curl -s http://app.lab/health` | gets the page the DNS health check reads. `OK` is good |
+| `curl -i -s http://app.lab` | adds the reply headers. `HTTP/1.1 200 OK` is good |
+| `curl -sv http://app.lab` | shows each step: the address DNS gave, the connection, the request and the reply |
+| `curl -sS -m 2 http://172.16.104.10` | tests web4 by address, without DNS. `-m 2` gives up after 2 seconds, and `-sS` still prints errors |
+| `curl -s --resolve app.lab:80:172.16.116.10 http://app.lab` | asks for `app.lab` but goes to web16, whatever DNS says |
+
+**Read the two together**
+
+| `dig +short app.lab` | `curl -sS -m 2 http://app.lab` | Meaning |
+|---|---|---|
+| `172.16.104.10` | `web4 N4 Chicago ...` | normal |
+| `172.16.116.10` | `web16 N16 Albuquerque ...` | web4 failed its health check and DNS moved clients to web16 |
+| an address | `(7) Failed to connect` | DNS works, but nothing is listening on that address. Normal for a second or two after a web server stops |
+| an address | `(28) ... timed out` | DNS works, but no reply comes back. Check the route or the link |
+| `no servers could be reached` | `(6) Could not resolve host` | neither DNS server answers |
+| nothing | `(6) Could not resolve host` | the name is wrong. `dig` without `+short` says `NXDOMAIN` |
+
 ### Test the failover
 
 **1. Watch from a client.** `glb_watch` shows what each DNS server answers and which web server a user reaches:
