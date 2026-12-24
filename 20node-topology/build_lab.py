@@ -9,6 +9,7 @@ N1 Seattle, N4 Chicago, N16 Albuquerque and N20 Miami.
 
 Run:  python3 build_lab.py      (needs networkx and matplotlib; pyshp for state outlines)
 """
+import ipaddress
 import math
 import os
 import urllib.request
@@ -27,8 +28,8 @@ DCS = ("N1", "N4", "N16", "N20")
 # Non-DC routers keep a 172.16.<n>.0/24 blackhole as a stand-in prefix.
 DC_IF = "dc0"
 DC_ALL_COMM = f"{ASN}:1000"
-# Extra dummy interfaces: node -> [(name, address)]. Local to the router: not
-# in IS-IS and not announced in BGP.
+# Extra dummy interfaces: node -> [(name, address)]. The network is announced in
+# iBGP like dc0's, with the same communities when the node is a data center.
 EXTRA_IFS = {"N4": [("loop44", "172.16.44.1/24")]}
 
 
@@ -162,7 +163,7 @@ def build():
                   f" ip address 172.16.{i}.1/24", "exit", "!"]
         for ifn, ip in EXTRA_IFS.get(n, []):
             c += [f"interface {ifn}",
-                  " description local loopback, not advertised (dummy, created by containerlab exec)",
+                  " description extra loopback, announced in BGP (dummy, created by containerlab exec)",
                   f" ip address {ip}", "exit", "!"]
         c += [f"router bgp {ASN}", f" bgp router-id {lo}",
               " no bgp default ipv4-unicast", " bgp log-neighbor-changes"]
@@ -173,10 +174,12 @@ def build():
         peers = [p for p in NODES if p != n] if n in RRS else list(RRS)
         for p in peers:
             c.append(f" neighbor 10.0.0.{num(p)} peer-group IBGP")
-        c += [" !", " address-family ipv4 unicast",
-              f"  network 172.16.{i}.0/24"
-              + (" route-map DC-NETWORK" if n in DCS else ""),
-              "  neighbor IBGP activate"]
+        nets = [f"172.16.{i}.0/24"] + [str(ipaddress.ip_interface(ip).network)
+                                       for _, ip in EXTRA_IFS.get(n, [])]
+        c += [" !", " address-family ipv4 unicast"]
+        c += [f"  network {net}" + (" route-map DC-NETWORK" if n in DCS else "")
+              for net in nets]
+        c.append("  neighbor IBGP activate")
         if n in RRS:
             c.append("  neighbor IBGP route-reflector-client")
         c += [" exit-address-family", "exit", "!"]
