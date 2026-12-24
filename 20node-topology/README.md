@@ -56,6 +56,8 @@ Six Linux hosts hang off the backbone, so you can test how DNS moves users betwe
 | client2 | client | 172.16.102.10 | N2 San Francisco eth4 |
 | client18 | client | 172.16.118.10 | N18 New York eth4 |
 
+![How DNS steering moves users from web4 to web16](dns_steering.png)
+
 Each host has its own network, `172.16.<100+n>.0/24` with router N`<n>` as `.1`, announced in iBGP. The host ports are extra: the data centers still have 4 backbone links each.
 
 How it works:
@@ -395,6 +397,7 @@ Two of these differ from the model's primary paths because plain IS-IS lets a pa
 | `address_plan.md` | every link with interface, address and km, and the DNS steering hosts |
 | `topology.png` | topology on the US map; small circles are link numbers |
 | `build_lab.py` | generates all of the above and re-checks the model's rules (DC degree 4, 2 disjoint paths per DC pair). Change `LINKS`, `RRS` or `HOSTS` and run `python3 build_lab.py` (needs `networkx matplotlib pyshp`) |
+| `dns_steering.png`, `dns_steering.svg` | how DNS steering works, normal and with web4 down. Drawn by hand, so update the SVG if you change `HOSTS` or a `GLB_` setting |
 
 In each `frr.conf`, `router isis CORE` comes before the interfaces on purpose: FRR rejects an interface metric above 63 until `metric-style wide` is set.
 

@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1010" width="1600" height="1010" font-family="Inter, 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif" fill="#1f2933" role="img" aria-label="DNS steering: app.lab answers web4 in Chicago, and web16 in Albuquerque when web4 fails its health check">
+  <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2a6fdb"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f855a"/></marker><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b46c1"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c53030"/></marker>
+    <style>
+      .z{font-size:24px;font-weight:700} .h{font-size:19px;font-weight:700} .t{font-size:16px;fill:#52606d} .d{font-size:16px} .db{font-size:16px;font-weight:700}
+      .m{font-family:'DejaVu Sans Mono',Menlo,Consolas,monospace;font-size:15px}
+      .n{font-size:17px;font-weight:700;fill:#fff;text-anchor:middle}
+      .b{stroke:#2a6fdb;stroke-width:3;fill:none;marker-end:url(#b)} .g{stroke:#2f855a;stroke-width:3;fill:none;marker-end:url(#g)}
+      .p{stroke:#6b46c1;stroke-width:2;stroke-dasharray:6 5;fill:none;marker-end:url(#p)} .r{stroke:#c53030;stroke-width:2;stroke-dasharray:6 5;fill:none;marker-end:url(#r)}
+    </style>
+  </defs>
+  <rect width="1600" height="1010" fill="#fff"/>
+  <text class="" x="40" y="52" font-size="30" font-weight="700">20node-topology: how DNS steering (GLB) moves users between data centers</text>
+  <rect x="40" y="85" width="750" height="545" rx="10" fill="#f5f7fa" stroke="#9aa5b1" stroke-width="1.5"/>
+  <text class="z" x="65" y="122">Normal: app.lab is web4</text>
+  <rect x="65" y="145" width="700" height="140" rx="6" fill="#f3effb" stroke="#6b46c1" stroke-width="1.5"/>
+  <text class="h" x="85" y="174">DNS servers (PowerDNS), same zone app.lab</text>
+  <rect x="85" y="190" width="320" height="78" rx="6" fill="#fff" stroke="#6b46c1" stroke-width="1.5"/>
+  <text class="h" x="101" y="219">dns7</text>
+  <text class="t" x="165" y="219">N7 Denver</text>
+  <text class="m" x="101" y="249">172.16.107.10</text>
+  <text class="t" x="389" y="249" text-anchor="end">asked first</text>
+  <rect x="425" y="190" width="320" height="78" rx="6" fill="#fff" stroke="#6b46c1" stroke-width="1.5"/>
+  <text class="h" x="441" y="219">dns17</text>
+  <text class="t" x="505" y="219">N17 Washington DC</text>
+  <text class="m" x="441" y="249">172.16.117.10</text>
+  <text class="t" x="729" y="249" text-anchor="end">if dns7 is silent</text>
+  <rect x="65" y="430" width="200" height="130" rx="6" fill="#fff" stroke="#52606d" stroke-width="1.5"/>
+  <text class="h" x="83" y="459">Clients</text>
+  <text class="db" x="83" y="483">client2</text>
+  <text class="t" x="150" y="483">N2</text>
+  <text class="t" x="83" y="503">San Francisco</text>
+  <text class="db" x="83" y="526">client18</text>
+  <text class="t" x="158" y="526">N18</text>
+  <text class="t" x="83" y="546">New York</text>
+  <rect x="355" y="430" width="190" height="130" rx="6" fill="#e8f5ee" stroke="#2f855a" stroke-width="2.5"/>
+  <text class="h" x="371" y="459">web4</text>
+  <text class="t" x="371" y="485">N4 Chicago</text>
+  <text class="m" x="371" y="511">172.16.104.10</text>
+  <text class="db" x="371" y="543" style="fill:#2f855a">serves app.lab</text>
+  <path class="p" d="M450 285V428"/>
+  <text class="db" x="460" y="382" style="fill:#6b46c1">OK</text>
+  <rect x="575" y="430" width="190" height="130" rx="6" fill="#fff" stroke="#52606d" stroke-width="1.5"/>
+  <text class="h" x="591" y="459">web16</text>
+  <text class="t" x="591" y="485">N16 Albuquerque</text>
+  <text class="m" x="591" y="511">172.16.116.10</text>
+  <text class="db" x="591" y="543" style="fill:#52606d">healthy, standby</text>
+  <path class="p" d="M670 285V428"/>
+  <text class="db" x="680" y="382" style="fill:#6b46c1">OK</text>
+  <text class="t" x="460" y="322">GET /health</text>
+  <text class="t" x="460" y="344">every 2 s</text>
+  <circle cx="428" cy="333" r="14" fill="#6b46c1"/>
+  <text class="n" x="428" y="339">1</text>
+  <path class="b" d="M95 430V287"/>
+  <path class="b" d="M205 285V428"/>
+  <circle cx="150" cy="318" r="14" fill="#2a6fdb"/>
+  <text class="n" x="150" y="324">2</text>
+  <text class="t" x="150" y="356" text-anchor="middle">app.lab?</text>
+  <text class="m" x="217" y="376">172.16.104.10</text>
+  <text class="t" x="217" y="398">TTL 5 s</text>
+  <path class="g" d="M265 495H353"/>
+  <circle cx="306" cy="472" r="14" fill="#2f855a"/>
+  <text class="n" x="306" y="478">3</text>
+  <text class="t" x="306" y="522" text-anchor="middle">HTTP</text>
+  <rect x="810" y="85" width="750" height="545" rx="10" fill="#f5f7fa" stroke="#9aa5b1" stroke-width="1.5"/>
+  <text class="z" x="835" y="122">web4 fails: app.lab becomes web16</text>
+  <rect x="835" y="145" width="700" height="140" rx="6" fill="#f3effb" stroke="#6b46c1" stroke-width="1.5"/>
+  <text class="h" x="855" y="174">DNS servers (PowerDNS), same zone app.lab</text>
+  <rect x="855" y="190" width="320" height="78" rx="6" fill="#fff" stroke="#6b46c1" stroke-width="1.5"/>
+  <text class="h" x="871" y="219">dns7</text>
+  <text class="t" x="935" y="219">N7 Denver</text>
+  <text class="m" x="871" y="249">172.16.107.10</text>
+  <text class="t" x="1159" y="249" text-anchor="end">asked first</text>
+  <rect x="1195" y="190" width="320" height="78" rx="6" fill="#fff" stroke="#6b46c1" stroke-width="1.5"/>
+  <text class="h" x="1211" y="219">dns17</text>
+  <text class="t" x="1275" y="219">N17 Washington DC</text>
+  <text class="m" x="1211" y="249">172.16.117.10</text>
+  <text class="t" x="1499" y="249" text-anchor="end">if dns7 is silent</text>
+  <rect x="835" y="430" width="200" height="130" rx="6" fill="#fff" stroke="#52606d" stroke-width="1.5"/>
+  <text class="h" x="853" y="459">Clients</text>
+  <text class="db" x="853" y="483">client2</text>
+  <text class="t" x="920" y="483">N2</text>
+  <text class="t" x="853" y="503">San Francisco</text>
+  <text class="db" x="853" y="526">client18</text>
+  <text class="t" x="928" y="526">N18</text>
+  <text class="t" x="853" y="546">New York</text>
+  <rect x="1125" y="430" width="190" height="130" rx="6" fill="#fdecec" stroke="#c53030" stroke-width="2.5"/>
+  <text class="h" x="1141" y="459">web4</text>
+  <text class="t" x="1141" y="485">N4 Chicago</text>
+  <text class="m" x="1141" y="511">172.16.104.10</text>
+  <text class="db" x="1141" y="543" style="fill:#c53030">DOWN</text>
+  <path class="r" d="M1220 285V428"/>
+  <text class="db" x="1230" y="382" style="fill:#c53030">no OK</text>
+  <rect x="1345" y="430" width="190" height="130" rx="6" fill="#e8f5ee" stroke="#2f855a" stroke-width="2.5"/>
+  <text class="h" x="1361" y="459">web16</text>
+  <text class="t" x="1361" y="485">N16 Albuquerque</text>
+  <text class="m" x="1361" y="511">172.16.116.10</text>
+  <text class="db" x="1361" y="543" style="fill:#2f855a">serves app.lab</text>
+  <path class="p" d="M1440 285V428"/>
+  <text class="db" x="1450" y="382" style="fill:#6b46c1">OK</text>
+  <text class="t" x="1230" y="322">GET /health</text>
+  <text class="t" x="1230" y="344">every 2 s</text>
+  <circle cx="1198" cy="333" r="14" fill="#6b46c1"/>
+  <text class="n" x="1198" y="339">1</text>
+  <path class="b" d="M865 430V287"/>
+  <path class="b" d="M975 285V428"/>
+  <circle cx="920" cy="318" r="14" fill="#2a6fdb"/>
+  <text class="n" x="920" y="324">2</text>
+  <text class="t" x="920" y="356" text-anchor="middle">app.lab?</text>
+  <text class="m" x="987" y="376">172.16.116.10</text>
+  <text class="t" x="987" y="398">TTL 5 s</text>
+  <path class="g" d="M935 560V598H1440V562"/>
+  <circle cx="1095" cy="598" r="14" fill="#2f855a"/>
+  <text class="n" x="1095" y="604">3</text>
+  <text class="t" x="1120" y="590">HTTP to web16</text>
+  <circle cx="58" cy="666" r="14" fill="#6b46c1"/>
+  <text class="n" x="58" y="672">1</text>
+  <text x="85" y="672" font-size="18"><tspan font-weight="700">Check:</tspan> each DNS server fetches /health from both web servers and decides on its own.</text>
+  <circle cx="58" cy="702" r="14" fill="#2a6fdb"/>
+  <text class="n" x="58" y="708">2</text>
+  <text x="85" y="708" font-size="18"><tspan font-weight="700">Ask:</tspan> the client gets the address of a server that passed. It keeps that answer for 5 seconds, then asks again.</text>
+  <circle cx="58" cy="738" r="14" fill="#2f855a"/>
+  <text class="n" x="58" y="744">3</text>
+  <text x="85" y="744" font-size="18"><tspan font-weight="700">Connect:</tspan> the client goes straight to that address across the backbone. Web traffic never passes through the DNS servers.</text>
+  <text class="h" x="40" y="808">What each name answers</text>
+  <text class="t" x="40" y="838">Name</text>
+  <text class="t" x="230" y="838">Steering</text>
+  <text class="t" x="370" y="838">Both healthy</text>
+  <text class="t" x="670" y="838">web4 down</text>
+  <path d="M40 849H830" stroke="#cbd2d9"/>
+  <text class="m" x="40" y="872">app.lab</text>
+  <text class="d" x="230" y="872">failover</text>
+  <text class="d" x="370" y="872">web4</text>
+  <text class="d" x="670" y="872">web16</text>
+  <path d="M40 883H830" stroke="#cbd2d9"/>
+  <text class="m" x="40" y="906">weighted.app.lab</text>
+  <text class="d" x="230" y="906">weighted</text>
+  <text class="d" x="370" y="906">80% web4, 20% web16</text>
+  <text class="d" x="670" y="906">web16</text>
+  <path d="M40 917H830" stroke="#cbd2d9"/>
+  <text class="m" x="40" y="940">region.app.lab</text>
+  <text class="d" x="230" y="940">client location</text>
+  <text class="d" x="370" y="940">client2: web16, others: web4</text>
+  <text class="d" x="670" y="940">web16</text>
+  <text class="h" x="890" y="808">Measured in one test run</text>
+  <text class="t" x="890" y="838">What breaks</text>
+  <text class="t" x="1160" y="838">DNS moves</text>
+  <text class="t" x="1320" y="838">Users move</text>
+  <text class="t" x="1450" y="838">Users return</text>
+  <path d="M890 849H1560" stroke="#cbd2d9"/>
+  <text class="d" x="890" y="872">web4's web server stops</text>
+  <text class="d" x="1160" y="872">0.9 to 1.4 s</text>
+  <text class="d" x="1320" y="872">3.6 s</text>
+  <text class="d" x="1450" y="872">3.5 s</text>
+  <path d="M890 883H1560" stroke="#cbd2d9"/>
+  <text class="d" x="890" y="906">N4's port to web4 goes down</text>
+  <text class="d" x="1160" y="906">2.9 s</text>
+  <text class="d" x="1320" y="906">4.4 s</text>
+  <text class="d" x="1450" y="906">3.5 s</text>
+  <text class="t" x="890" y="940">Users move later than DNS: they hold the old answer until its TTL ends.</text>
+  <text class="t" x="40" y="984">If web16 fails instead, all three names answer web4. When web4 passes its check again, the answers go back to normal.</text>
+</svg>
