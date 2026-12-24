@@ -113,6 +113,8 @@ topology:
       exec:
         - ip link add dc0 type dummy
         - ip link set dc0 up
+        - ip link add loop44 type dummy
+        - ip link set loop44 up
     N17:   # Washington DC, transit, BGP RR
       kind: linux
       binds:
