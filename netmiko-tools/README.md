@@ -88,4 +88,4 @@ Avoid `write memory` on the backbone labs. `configs/<node>/frr.conf` is mounted 
 
 ## How it was checked
 
-Run over SSH against live FRR 8.4.1 containers, wired and configured from this repo's 10-node and 20-node labs and named and labelled the way containerlab does it, plus one leaf of the EVPN lab. Not yet run through OrbStack on a Mac or against the labs' FRR 10.2.1 image.
+Run over SSH against live FRR 8.4.1 containers, wired and configured from this repo's 10-node and 20-node labs and named and labelled the way containerlab does it, plus one leaf of the EVPN lab. The test VM shell also sent the hidden prompt codes (OSC 3008) seen on the real `clab` VM. Not yet run end to end through OrbStack on a Mac or against the labs' FRR 10.2.1 image.

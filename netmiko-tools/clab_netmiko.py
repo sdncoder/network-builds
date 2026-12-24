@@ -32,10 +32,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import NamedTuple
 
-from netmiko import ConnectHandler
+import paramiko
 from netmiko.cisco_base_connection import CiscoSSHConnection
-from netmiko.exceptions import (ConfigInvalidException, NetmikoAuthenticationException,
-                                NetmikoBaseException, NetmikoTimeoutException, ReadTimeout)
+from netmiko.exceptions import ConfigInvalidException, NetmikoBaseException, ReadTimeout
 from netmiko.no_enable import NoEnable
 
 WORKERS = 5                    # routers handled at the same time
@@ -47,8 +46,7 @@ class LabError(Exception):
 
 
 # what a connection or a command can raise when something is wrong with the lab
-FAILURES = (LabError, NetmikoBaseException, NetmikoAuthenticationException,
-            NetmikoTimeoutException, OSError)
+FAILURES = (LabError, NetmikoBaseException, paramiko.SSHException, OSError)
 
 
 class Node(NamedTuple):
@@ -104,6 +102,7 @@ class FrrVtysh(NoEnable, CiscoSSHConnection):
         out = self.read_until_pattern(
             pattern=r"CLAB_CLOSED|[\r\n][\w.-]+# $", read_timeout=30)
         if "CLAB_CLOSED" in out:
+            out = re.sub(r"\x1b\].*?\x1b\\", "", out)    # the shell's hidden codes
             reason = out.split("CLAB_CLOSED")[0].strip().splitlines()[-1]
             raise LabError(f"cannot open vtysh in {self.container}: {reason}")
         self.set_base_prompt()
@@ -118,21 +117,33 @@ class FrrVtysh(NoEnable, CiscoSSHConnection):
             pass
 
 
+def run_on_vm(command: str) -> str:
+    """Run one command on the VM and return its output.
+
+    This runs without an interactive shell. Netmiko would have to recognise the
+    VM's prompt, and newer Ubuntu shells put hidden codes in it that change every time.
+    """
+    p = vm_params()
+    with paramiko.SSHClient() as ssh:
+        ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        ssh.connect(p["host"], p["port"], p["username"], key_filename=p["key_file"],
+                    allow_agent=False, look_for_keys=False, timeout=10)
+        _, stdout, stderr = ssh.exec_command(command, timeout=30)
+        out, err = stdout.read().decode(), stderr.read().decode()
+        if stdout.channel.recv_exit_status() != 0:
+            raise LabError(f"command failed on the VM: {(err or out).strip()}")
+    return out
+
+
 def list_nodes(lab: str | None = None) -> list[Node]:
     """FRR routers of the running labs, found by the labels containerlab sets."""
-    params = vm_params()
     fmt = '{{.Label "containerlab"}}|{{.Label "clab-node-name"}}|{{.Names}}|{{.Image}}'
-    cmd = f"{docker(params)} ps --filter label=containerlab --format {shlex.quote(fmt)}"
-    with ConnectHandler(device_type="linux", **params) as vm:
-        out = vm.send_command(cmd, read_timeout=30)
+    cmd = f"{docker(vm_params())} ps --filter label=containerlab --format {shlex.quote(fmt)}"
     nodes = []
-    for line in out.splitlines():
-        parts = line.strip().split("|")
-        if len(parts) == 4:
-            if "frr" in parts[3] and lab in (None, parts[0]):
-                nodes.append(Node(*parts[:3]))
-        elif line.strip():
-            raise LabError(f"docker ps on the VM said: {out.strip()}")
+    for line in run_on_vm(cmd).splitlines():
+        lab_name, name, container, image = line.split("|")
+        if "frr" in image and lab in (None, lab_name):
+            nodes.append(Node(lab_name, name, container))
     # R2 before R10
     return sorted(nodes, key=lambda n: (n.lab, [int(s) if s.isdigit() else s
                                                 for s in re.split(r"(\d+)", n.name)]))
