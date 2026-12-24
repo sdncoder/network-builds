@@ -75,6 +75,41 @@ The weighted and regional names also skip a web server that is down.
 
 Each DNS server is two containers: `dns7` holds the address and has `dig` and `tcpdump`, and `pdns7` runs PowerDNS on that same address, because the PowerDNS image has no `ip` command. Same for `dns17` and `pdns17`.
 
+The failover record in the zone file. `up(a, b)` returns `a`, or `b` when `a` fails its health check:
+
+```
+config   IN LUA LUA (
+  "primary='172.16.104.10' backup='172.16.116.10' "
+  "function up(a, b) "
+  "return ifurlup('http://app.lab/health', {{a}, {b}}, "
+  "{stringmatch='OK', timeout=2}) end" )
+
+; Failover: web4, and web16 when it is down
+@        IN LUA A ( ";include('config') return up(primary, backup)" )
+```
+
+On N4, the web server's network is announced like the other data center networks (N16 is the same with `172.16.116.0/24`):
+
+```
+interface eth5
+ ip address 172.16.104.1/24
+!
+router bgp 65000
+ address-family ipv4 unicast
+  network 172.16.104.0/24 route-map DC-NETWORK
+```
+
+### Load it
+
+The new hosts need new links, so a running lab has to be redeployed. After `git pull`:
+
+```bash
+sudo containerlab destroy -t backbone20.clab.yml --cleanup
+sudo containerlab deploy -t backbone20.clab.yml
+```
+
+The first deploy downloads two more images, PowerDNS and netshoot.
+
 ### Try it
 
 Give the lab about a minute after a deploy. Until the routes are up, the DNS servers can't reach the web servers.
@@ -106,6 +141,15 @@ sudo docker exec clab-backbone20-web4 pkill httpd
 sudo docker exec clab-backbone20-web4 httpd -p 80 -h /www
 ```
 
+**4. Fail the network instead.** Shut N4's port to web4 (vtysh on N4), and use `no shutdown` to bring it back. This time the route goes away too: `show ip route 172.16.104.0/24` on N2 says `Network not in table`.
+
+```
+configure terminal
+ interface eth5
+  shutdown
+end
+```
+
 To run the whole test from the Mac and get the times, use [`glb_failover.py`](../netmiko-tools/README.md#time-a-dns-failover) in `netmiko-tools`. Measured in a test run, for both clients:
 
 | What breaks | DNS answers move to web16 | Users on web16 | Users back on web4 after the repair |
@@ -120,6 +164,30 @@ Other things to try:
 - **Lose a DNS server:** `sudo docker stop clab-backbone20-pdns7`, then `curl http://app.lab` from a client still works through dns17. Bring it back with `sudo docker start clab-backbone20-pdns7`.
 - **Longer TTL:** set `GLB_TTL = 30` in `build_lab.py`, run it, then `sudo docker restart clab-backbone20-pdns7 clab-backbone20-pdns17`. Users now stay on the dead server for up to about 30 seconds.
 - **Shift the weights:** change `GLB_WEIGHTS` the same way, for example to move traffic to Albuquerque before maintenance.
+
+### DNS or BGP failover?
+
+The lab has both, so you can compare them:
+
+| | DNS steering (`app.lab`) | BGP DR (172.16.44.0/24, [next section](#bgp-community-dr-note)) |
+|---|---|---|
+| What moves | the answer: clients get another address | the route: the address stays the same |
+| Notices a dead web server on a healthy network | yes | no |
+| Notices a lost network or router | yes, when the health check fails | yes, when the route is withdrawn |
+| What clients wait for | the health check, then the TTL of the old answer | BGP to converge |
+| Can split traffic or steer by client location | yes | not in this setup |
+
+### If it doesn't work
+
+| Check | Command (after `sudo docker exec clab-backbone20-`) | Good result |
+|-------|------------------------------------------------------|-------------|
+| PowerDNS is running | `pdns7 pdns_control rping` | `PONG` |
+| The DNS server reaches web4 | `dns7 curl -s -m 2 http://172.16.104.10/health` | `OK` |
+| Health checks are being sent | `dns7 timeout 5 tcpdump -ni eth1 -c 6 tcp port 80` | packets to both web servers |
+| The route to web4 is there | `N2 vtysh -c 'show ip route 172.16.104.0/24'` | via `bgp`, next hop 10.0.0.4 |
+| web4 is announced | `N4 vtysh -c 'show bgp ipv4 unicast 172.16.104.0/24'` | communities 65000:1000 65000:1004 |
+
+PowerDNS messages, such as a zone file error, are in `sudo docker logs clab-backbone20-pdns7`.
 
 ### Limits to know about
 
