@@ -30,7 +30,14 @@ DC_IF = "dc0"
 DC_ALL_COMM = f"{ASN}:1000"
 # Extra dummy interfaces: node -> [(name, address)]. The network is announced in
 # iBGP like dc0's, with the same communities when the node is a data center.
-EXTRA_IFS = {"N4": [("loop44", "172.16.44.1/24")]}
+EXTRA_IFS = {"N4": [("loop44", "172.16.44.1/24")],
+             "N16": [("loop44", "172.16.44.1/24")]}
+# Data center DR: these networks are the backup copy on that node. The node tags
+# them with BACKUP_COMM, and the route reflectors give tagged routes BACKUP_PREF
+# (the default is 100), so the other data center wins while it announces the network.
+DR_BACKUP = {"N16": ["172.16.44.0/24"]}
+BACKUP_COMM = f"{ASN}:90"
+BACKUP_PREF = 90
 
 
 def dc_comm(n):
@@ -177,11 +184,13 @@ def build():
         nets = [f"172.16.{i}.0/24"] + [str(ipaddress.ip_interface(ip).network)
                                        for _, ip in EXTRA_IFS.get(n, [])]
         c += [" !", " address-family ipv4 unicast"]
-        c += [f"  network {net}" + (" route-map DC-NETWORK" if n in DCS else "")
-              for net in nets]
+        for net in nets:
+            rmap = "DC-BACKUP" if net in DR_BACKUP.get(n, []) else "DC-NETWORK"
+            c.append(f"  network {net}" + (f" route-map {rmap}" if n in DCS else ""))
         c.append("  neighbor IBGP activate")
         if n in RRS:
-            c.append("  neighbor IBGP route-reflector-client")
+            c += ["  neighbor IBGP route-reflector-client",
+                  "  neighbor IBGP route-map RR-IN in"]
         c += [" exit-address-family", "exit", "!"]
         if n in DCS:
             # community lists for every DC, so any DC can match the others' routes
@@ -191,6 +200,18 @@ def build():
                   "route-map DC-NETWORK permit 10",
                   f" description tag {SITES[n][0]} DC network",
                   f" set community {DC_ALL_COMM} {dc_comm(n)}", "exit", "!"]
+        if n in DR_BACKUP:
+            c += ["route-map DC-BACKUP permit 10",
+                  f" description tag {SITES[n][0]} as the backup data center",
+                  f" set community {DC_ALL_COMM} {dc_comm(n)} {BACKUP_COMM}", "exit", "!"]
+        if n in RRS:
+            c += [f"bgp community-list standard BACKUP seq 5 permit {BACKUP_COMM}", "!",
+                  "route-map RR-IN permit 10",
+                  " description backup data center routes lose to the primary",
+                  " match community BACKUP",
+                  f" set local-preference {BACKUP_PREF}", "exit", "!",
+                  "route-map RR-IN permit 100",
+                  " description everything else unchanged", "exit", "!"]
         c.append("end")
         (cfg / n).mkdir(exist_ok=True)
         (cfg / n / "frr.conf").write_text("\n".join(c) + "\n")
