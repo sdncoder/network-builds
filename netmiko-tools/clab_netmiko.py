@@ -10,6 +10,8 @@ Command line (from the Mac):
     ./clab_netmiko.py nodes
     ./clab_netmiko.py show   -n N1,N4 "show isis neighbor"
     ./clab_netmiko.py config -n N1 "interface eth4" "isis metric 5000"
+    ./clab_netmiko.py ping       -n N1 N20
+    ./clab_netmiko.py traceroute -n N1 N20
 
 From Python:
     from clab_netmiko import connect
@@ -24,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import ipaddress
 import os
 import re
 import shlex
@@ -117,8 +120,9 @@ class FrrVtysh(NoEnable, CiscoSSHConnection):
             pass
 
 
-def run_on_vm(command: str) -> str:
-    """Run one command on the VM and return its output.
+def run_on_vm(command: str, timeout: int = 30) -> str:
+    """Run one command on the VM and return its output. timeout is the longest
+    silence allowed, in seconds.
 
     This runs without an interactive shell. Netmiko would have to recognise the
     VM's prompt, and newer Ubuntu shells put hidden codes in it that change every time.
@@ -128,30 +132,31 @@ def run_on_vm(command: str) -> str:
         ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         ssh.connect(p["host"], p["port"], p["username"], key_filename=p["key_file"],
                     allow_agent=False, look_for_keys=False, timeout=10)
-        _, stdout, stderr = ssh.exec_command(command, timeout=30)
+        _, stdout, stderr = ssh.exec_command(command, timeout=timeout)
         out, err = stdout.read().decode(), stderr.read().decode()
         if stdout.channel.recv_exit_status() != 0:
-            raise LabError(f"command failed on the VM: {(err or out).strip()}")
+            raise LabError(f"command failed on the VM:\n{(out + err).strip()}")
     return out
 
 
-def list_nodes(lab: str | None = None) -> list[Node]:
-    """FRR routers of the running labs, found by the labels containerlab sets."""
+def list_nodes(lab: str | None = None, hosts: bool = False) -> list[Node]:
+    """FRR routers of the running labs, found by the labels containerlab sets.
+    hosts=True adds the containers that are not routers, such as h1 in evpn-vxlan."""
     fmt = '{{.Label "containerlab"}}|{{.Label "clab-node-name"}}|{{.Names}}|{{.Image}}'
     cmd = f"{docker(vm_params())} ps --filter label=containerlab --format {shlex.quote(fmt)}"
     nodes = []
     for line in run_on_vm(cmd).splitlines():
         lab_name, name, container, image = line.split("|")
-        if "frr" in image and lab in (None, lab_name):
+        if (hosts or "frr" in image) and lab in (None, lab_name):
             nodes.append(Node(lab_name, name, container))
     # R2 before R10
     return sorted(nodes, key=lambda n: (n.lab, [int(s) if s.isdigit() else s
                                                 for s in re.split(r"(\d+)", n.name)]))
 
 
-def find_nodes(names: str, lab: str | None = None) -> list[Node]:
-    """Turn "N1,N4" or "all" into running routers."""
-    nodes = list_nodes(lab)
+def find_nodes(names: str, lab: str | None = None, hosts: bool = False) -> list[Node]:
+    """Turn "N1,N4" or "all" into running routers (and hosts, with hosts=True)."""
+    nodes = list_nodes(lab, hosts)
     if not nodes:
         raise LabError(f"no running FRR routers found{f' in lab {lab}' if lab else ''}. "
                        "Deploy the lab first (sudo containerlab deploy -t ...).")
@@ -164,7 +169,7 @@ def find_nodes(names: str, lab: str | None = None) -> list[Node]:
     wanted = list(dict.fromkeys(w.strip().lower() for w in names.split(",") if w.strip()))
     missing = [w for w in wanted if w not in by_name]
     if missing or not wanted:
-        raise LabError(f"no such router in {labs[0]}: {', '.join(missing) or names!r}. "
+        raise LabError(f"no such node in {labs[0]}: {', '.join(missing) or names!r}. "
                        f"Running: {', '.join(n.name for n in nodes)}")
     return [by_name[w] for w in wanted]
 
@@ -213,6 +218,56 @@ def configure(node: Node, lines: list[str]) -> str:
     return diff or "(no change)"
 
 
+def run_in(node: Node, command: str, timeout: int = 30) -> str:
+    """Run a Linux command inside a node's container, without vtysh."""
+    return run_on_vm(f"{docker(vm_params())} exec {shlex.quote(node.container)} {command}", timeout)
+
+
+def address_of(node: Node, interface: str | None = None) -> str:
+    """IPv4 address of an interface. Without one: the loopback of a router, eth1 of a host."""
+    for name in [interface] if interface else ["lo", "eth1"]:
+        out = run_in(node, f"ip -4 -o addr show dev {shlex.quote(name)}")
+        found = [a for a in re.findall(r"inet ([\d.]+)", out) if not a.startswith("127.")]
+        if found:
+            return found[0]
+    raise LabError(f"{node.name} has no IPv4 address on {interface or 'lo or eth1'}")
+
+
+def is_ip(text: str) -> bool:
+    try:
+        ipaddress.IPv4Address(text)
+        return True
+    except ValueError:
+        return False
+
+
+def resolve(node: Node, dest: Node | str, source: str | None) -> tuple[str, str | None]:
+    """Addresses to test between. A Node as destination means its loopback, and then
+    the default source is this node's loopback too. source can be an interface name."""
+    if isinstance(dest, Node):
+        source = source or address_of(node)
+        dest = address_of(dest)
+    if source and not is_ip(source):
+        source = address_of(node, source)
+    return dest, source
+
+
+def ping(node: Node, dest: Node | str, source: str | None = None, count: int = 5) -> str:
+    """Ping from a node. Raises LabError when nothing answers."""
+    dest, source = resolve(node, dest, source)
+    cmd = f"ping -c {int(count)} -W 2" + (f" -I {source}" if source else "")
+    # with no replies ping stays silent until it ends
+    return run_in(node, f"{cmd} {shlex.quote(dest)}", timeout=int(count) + 30).strip()
+
+
+def traceroute(node: Node, dest: Node | str, source: str | None = None) -> str:
+    """Trace the path from a node: one probe per hop, at most 20 hops."""
+    dest, source = resolve(node, dest, source)
+    cmd = "traceroute -n -q 1 -w 2 -m 20" + (f" -s {source}" if source else "")
+    # 2>&1 sends traceroute's header line along with the hops
+    return run_in(node, f"{cmd} {shlex.quote(dest)} 2>&1", timeout=60).strip()
+
+
 def run_all(nodes: list[Node], func) -> bool:
     """Run func on every router, print the results in order, return True if all worked."""
     def one(node):
@@ -242,6 +297,14 @@ def main() -> int:
         if name == "config":
             p.add_argument("-f", "--file", type=Path, help="read the config lines from a file")
             p.add_argument("--dry-run", action="store_true", help="only print what would be sent")
+    for name, text in (("ping", "ping from a node"), ("traceroute", "trace the path from a node")):
+        p = sub.add_parser(name, help=text)
+        p.add_argument("--lab", help="lab name, needed when several labs are running")
+        p.add_argument("-n", "--nodes", required=True, help='where to run it: "N1", "N1,N4" or "all"')
+        p.add_argument("dest", help='IPv4 address, or a node name such as "N20" for its loopback')
+        p.add_argument("-s", "--source", help="source address, or an interface such as dc0")
+        if name == "ping":
+            p.add_argument("-c", "--count", type=int, default=5, help="pings to send (default 5)")
     args = ap.parse_args()
 
     try:
@@ -249,12 +312,22 @@ def main() -> int:
             for n in list_nodes(args.lab):
                 print(f"{n.lab:<14}{n.name:<10}{n.container}")
             return 0
+        if args.action in ("ping", "traceroute"):
+            if args.action == "ping" and args.count < 1:
+                ap.error("--count must be at least 1")
+            nodes = find_nodes(args.nodes, args.lab, hosts=True)
+            dest = args.dest if is_ip(args.dest) else find_nodes(args.dest, args.lab, hosts=True)[0]
+            if args.action == "ping":
+                return 0 if run_all(nodes, lambda n: ping(n, dest, args.source, args.count)) else 1
+            return 0 if run_all(nodes, lambda n: traceroute(n, dest, args.source)) else 1
         lines = list(args.lines)
         if args.action == "config" and args.file:
             lines += [ln.rstrip() for ln in args.file.read_text().splitlines()
                       if ln.strip() and not ln.lstrip().startswith("!")]
         if not lines:
             ap.error("give at least one command")
+        if args.action == "show" and any(ln.split()[:1] == ["ping"] for ln in lines):
+            ap.error("vtysh's ping never stops by itself; use: clab_netmiko.py ping -n N1 N20")
         nodes = find_nodes(args.nodes, args.lab)
         if args.action == "show":
             return 0 if run_all(nodes, lambda n: show(n, lines)) else 1

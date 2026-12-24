@@ -54,6 +54,25 @@ With a lab deployed:
 
 It stops at the first line a router rejects. The lines before it stay applied and are shown. If more than one lab is running, add `--lab backbone10`, `--lab backbone20` or `--lab evpn-vxlan`.
 
+## Ping and traceroute
+
+```bash
+./clab_netmiko.py ping -n N1 N20                          # Seattle to Miami, loopback to loopback
+./clab_netmiko.py ping -n N1 172.16.20.1 -s dc0 -c 10     # Seattle DC network to Miami DC network
+./clab_netmiko.py ping -n all N20 -c 2                    # can every router reach Miami?
+./clab_netmiko.py traceroute -n N1 N20
+./clab_netmiko.py ping --lab evpn-vxlan -n h1 192.168.20.2    # the EVPN hosts work too
+```
+
+| Option | What |
+|--------|------|
+| `-n` | where to run it: one node, several, or `all` |
+| destination | an IPv4 address, or a node name. A name means that router's loopback (`eth1` on a host), and the source is then the sender's loopback too |
+| `-s` | source: an address, or an interface such as `dc0` (its address is used) |
+| `-c` | number of pings, default 5 |
+
+These run the container's own `ping` and `traceroute`, not vtysh. `show` refuses `ping`, because vtysh's `ping` never stops by itself. From Python, use `ping(node, "172.16.20.1", source="dc0")` and `traceroute(node, "172.16.20.1")` with a node from `find_nodes()`. `ping` raises `LabError` when nothing answers.
+
 ## Use it from your own Python
 
 ```python
