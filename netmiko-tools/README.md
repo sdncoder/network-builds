@@ -4,9 +4,7 @@ Read and change the FRR routers of a running containerlab lab from Python on the
 
 The routers have no SSH server, so Netmiko logs in to the OrbStack VM and opens the router's shell from there:
 
-```
-Mac  --SSH, localhost:32222-->  OrbStack VM "clab"  --docker exec-->  vtysh on the router
-```
+![How the code reaches the routers](connectivity.png)
 
 OrbStack already runs that SSH server and keeps its key in `~/.orbstack/ssh/id_ed25519` ([OrbStack docs](https://docs.orbstack.dev/machines/ssh)), so there is no password to set up.
 
