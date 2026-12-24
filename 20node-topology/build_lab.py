@@ -5,7 +5,8 @@ address plan and drawing.
 The nodes, metros and 34 links come from the NetworkX model in
 sdncoder/network-graphs, 20node-4dc-model/backbone_20node_model.py
 (report.txt there lists the same links and km). Data centers sit at
-N1 Seattle, N4 Chicago, N16 Albuquerque and N20 Miami.
+N1 Seattle, N4 Chicago, N16 Albuquerque and N20 Miami. DNS servers, web servers
+and clients for DNS steering (GLB) hang off six of the routers, see HOSTS.
 
 Run:  python3 build_lab.py      (needs networkx and matplotlib; pyshp for state outlines)
 """
@@ -38,6 +39,34 @@ EXTRA_IFS = {"N4": [("loop44", "172.16.44.1/24")],
 DR_BACKUP = {"N16": ["172.16.44.0/24"]}
 BACKUP_COMM = f"{ASN}:90"
 BACKUP_PREF = 90
+
+# Linux hosts for DNS steering (GLB): name -> (router, role). Each sits on its own
+# port of that router, on 172.16.<100+n>.0/24: router .1, host .10.
+HOST_IMAGE = "nicolaka/netshoot:v0.13"
+PDNS_IMAGE = "powerdns/pdns-auth-50:5.0.11"
+HOSTS = {
+    "web4": ("N4", "web"), "web16": ("N16", "web"),
+    "dns7": ("N7", "dns"), "dns17": ("N17", "dns"),
+    "client2": ("N2", "client"), "client18": ("N18", "client"),
+}
+GLB_ZONE = "app.lab"
+GLB_TTL = 5                       # seconds a client may keep an answer
+GLB_CHECK = 2                     # seconds between health checks
+GLB_PRIMARY, GLB_BACKUP = "web4", "web16"
+GLB_WEIGHTS = (80, 20)            # weighted.app.lab: primary, backup
+GLB_WEST = ["client2"]            # region.app.lab: these clients get the backup (west) site
+
+
+def host_net(h):
+    return f"172.16.{100 + int(HOSTS[h][0][1:])}"
+
+
+def host_ip(h):
+    return f"{host_net(h)}.10"
+
+
+def hosts_by_role(role):
+    return [h for h, (_, r) in HOSTS.items() if r == role]
 
 
 def dc_comm(n):
@@ -113,6 +142,11 @@ def build():
         ifaces[b].append((ib, f"{net}.1/31", a, ia, k, km))
         link_rows.append((k, a, ia, f"{net}.0", b, ib, f"{net}.1", km))
 
+    host_if = {}   # host -> its router's port, the first one after the backbone links
+    for h, (n, _) in HOSTS.items():
+        assert n not in [HOSTS[o][0] for o in host_if], f"one host per router: {n}"
+        host_if[h] = f"eth{len(ifaces[n]) + 1}"
+
     # containerlab topology
     t = [f"name: {LAB}", "", "topology:", "  kinds:", "    linux:",
          f"      image: {IMAGE}", "", "  nodes:"]
@@ -130,10 +164,36 @@ def build():
         for ifn in dummies:
             t += [f"        - ip link add {ifn} type dummy",
                   f"        - ip link set {ifn} up"]
+    for h, (n, role) in HOSTS.items():
+        t += [f"    {h}:   # {ROLE_TEXT[role]} at {n} {SITES[n][0]}", "      kind: linux",
+              f"      image: {HOST_IMAGE}"]
+        if role == "web":
+            t += ["      binds:", f"        - configs/{h}/www:/www:ro"]
+        elif role == "client":
+            t += ["      binds:", "        - configs/client/resolv.conf:/etc/resolv.conf:ro",
+                  "        - glb_watch.sh:/usr/local/bin/glb_watch:ro"]
+        t += ["      exec:", f"        - ip addr add {host_ip(h)}/24 dev eth1",
+              f"        - ip route add 172.16.0.0/16 via {host_net(h)}.1",
+              f"        - ip route add 10.0.0.0/8 via {host_net(h)}.1"]
+        if role == "web":
+            t.append("        - httpd -p 80 -h /www")
+        if role == "dns":
+            # the PowerDNS image has no ip command, so the server runs in a second
+            # container that shares this host's network
+            t += [f"    p{h}:   # PowerDNS, on {h}'s address", "      kind: linux",
+                  f"      image: {PDNS_IMAGE}", f"      network-mode: container:{h}",
+                  "      startup-delay: 5   # lets the host's network come up first",
+                  "      binds:",
+                  "        - configs/dns/pdns.conf:/etc/powerdns/pdns.conf:ro",
+                  "        - configs/dns/named.conf:/etc/powerdns/named.conf:ro",
+                  f"        - configs/dns/{GLB_ZONE}.zone:/etc/powerdns/{GLB_ZONE}.zone:ro"]
     t += ["", "  links:"]
     for k, a, ia, _, b, ib, _, km in link_rows:
         t.append(f'    - endpoints: ["{a}:{ia}", "{b}:{ib}"]   # link {k}, '
                  f'{SITES[a][0]} - {SITES[b][0]}, {km} km')
+    for h, (n, role) in HOSTS.items():
+        t.append(f'    - endpoints: ["{n}:{host_if[h]}", "{h}:eth1"]   # {ROLE_TEXT[role]}, '
+                 f'{host_net(h)}.0/24')
     (HERE / f"{LAB}.clab.yml").write_text("\n".join(t) + "\n")
 
     # FRR configs
@@ -172,6 +232,9 @@ def build():
             c += [f"interface {ifn}",
                   " description extra loopback, announced in BGP (dummy, created by containerlab exec)",
                   f" ip address {ip}", "exit", "!"]
+        for h in [h for h, (r, _) in HOSTS.items() if r == n]:
+            c += [f"interface {host_if[h]}", f" description to {h} ({ROLE_TEXT[HOSTS[h][1]]})",
+                  f" ip address {host_net(h)}.1/24", "exit", "!"]
         c += [f"router bgp {ASN}", f" bgp router-id {lo}",
               " no bgp default ipv4-unicast", " bgp log-neighbor-changes"]
         if n in RRS:
@@ -183,6 +246,7 @@ def build():
             c.append(f" neighbor 10.0.0.{num(p)} peer-group IBGP")
         nets = [f"172.16.{i}.0/24"] + [str(ipaddress.ip_interface(ip).network)
                                        for _, ip in EXTRA_IFS.get(n, [])]
+        nets += [f"{host_net(h)}.0/24" for h, (r, _) in HOSTS.items() if r == n]
         c += [" !", " address-family ipv4 unicast"]
         for net in nets:
             rmap = "DC-BACKUP" if net in DR_BACKUP.get(n, []) else "DC-NETWORK"
@@ -216,14 +280,82 @@ def build():
         (cfg / n).mkdir(exist_ok=True)
         (cfg / n / "frr.conf").write_text("\n".join(c) + "\n")
 
+    build_glb(cfg)
+
     rows = ["| Link | A side | A address | B side | B address | Route km (IS-IS metric) |",
             "|------|--------|-----------|--------|-----------|------|"]
     for k, a, ia, ipa, b, ib, ipb, km in link_rows:
         rows.append(f"| {k} | {a} {SITES[a][0]} {ia} | {ipa}/31 | "
                     f"{b} {SITES[b][0]} {ib} | {ipb}/31 | {km:,} |")
+    rows += ["", "| Host | Role | Address | Router port | Router address |",
+             "|------|------|---------|-------------|------|"]
+    for h, (n, role) in HOSTS.items():
+        rows.append(f"| {h} | {ROLE_TEXT[role]} | {host_ip(h)}/24 | {n} {SITES[n][0]} "
+                    f"{host_if[h]} | {host_net(h)}.1/24 |")
     (HERE / "address_plan.md").write_text("\n".join(rows) + "\n")
     return ifaces
 
+
+ROLE_TEXT = {"web": "web server", "dns": "DNS server", "client": "client"}
+
+
+def build_glb(cfg):
+    """PowerDNS config and zone, web pages and the clients' resolv.conf."""
+    for h in hosts_by_role("web"):
+        n = HOSTS[h][0]
+        www = cfg / h / "www"
+        www.mkdir(parents=True, exist_ok=True)
+        (www / "index.html").write_text(f"{h} {n} {SITES[n][0]} {host_ip(h)}\n")
+        (www / "health").write_text("OK\n")
+
+    servers = hosts_by_role("dns")
+    (cfg / "client").mkdir(exist_ok=True)
+    (cfg / "client" / "resolv.conf").write_text(
+        "".join(f"nameserver {host_ip(h)}\n" for h in servers) + "options timeout:1 attempts:2\n")
+
+    dns = cfg / "dns"
+    dns.mkdir(exist_ok=True)
+    (dns / "pdns.conf").write_text(PDNS_CONF)
+    (dns / "named.conf").write_text(
+        f'zone "{GLB_ZONE}" {{ type master; file "/etc/powerdns/{GLB_ZONE}.zone"; }};\n')
+    west = ", ".join(f"'{host_net(h)}.0/24'" for h in GLB_WEST)
+    z = [f"$ORIGIN {GLB_ZONE}.", f"$TTL {GLB_TTL}",
+         f"@        IN SOA ns1 hostmaster 1 3600 600 86400 {GLB_TTL}"]
+    z += [f"@        IN NS  ns{i}" for i, _ in enumerate(servers, 1)]
+    z += [f"ns{i}      IN A   {host_ip(h)}" for i, h in enumerate(servers, 1)]
+    z += ["", "; Plain records, no steering"]
+    z += [f"{h:<8} IN A   {host_ip(h)}" for h in hosts_by_role("web")]
+    z += ["", "; Shared by the records below. up(a, b) returns a, or b when a fails its health",
+          "; check (GET /health must answer OK). With both down it returns either one.",
+          "config   IN LUA LUA (",
+          f"  \"primary='{host_ip(GLB_PRIMARY)}' backup='{host_ip(GLB_BACKUP)}' \"",
+          "  \"function up(a, b) \"",
+          f"  \"return ifurlup('http://{GLB_ZONE}/health', {{{{a}}, {{b}}}}, \"",
+          "  \"{stringmatch='OK', timeout=2}) end\" )",
+          "", f"; Failover: {GLB_PRIMARY}, and {GLB_BACKUP} when it is down",
+          "@        IN LUA A ( \";include('config') return up(primary, backup)\" )",
+          "", f"; Weighted: {GLB_WEIGHTS[0]}% {GLB_PRIMARY}, {GLB_WEIGHTS[1]}% {GLB_BACKUP}",
+          "weighted IN LUA A ( \";include('config') \"",
+          f"  \"return pickwrandom({{{{{GLB_WEIGHTS[0]}, up(primary, backup)[1]}}, \"",
+          f"  \"{{{GLB_WEIGHTS[1]}, up(backup, primary)[1]}}}})\" )",
+          "", f"; Regional: west coast clients get {GLB_BACKUP}, everyone else {GLB_PRIMARY}",
+          "region   IN LUA A ( \";include('config') \"",
+          f"  \"if netmask({{{west}}}) then return up(backup, primary) end \"",
+          "  \"return up(primary, backup)\" )"]
+    (dns / f"{GLB_ZONE}.zone").write_text("\n".join(z) + "\n")
+
+
+PDNS_CONF = f"""\
+# PowerDNS for DNS steering (GLB), the same on every DNS server
+launch=bind
+bind-config=/etc/powerdns/named.conf
+local-address=0.0.0.0
+enable-lua-records=yes
+# seconds between health checks of the web servers
+lua-health-checks-interval={GLB_CHECK}
+# the lab has no internet DNS, so skip the online security status lookup
+security-poll-suffix=
+"""
 
 DAEMONS = """\
 zebra=yes
@@ -289,6 +421,13 @@ DC_LABEL_OFF = {"Seattle": (6.6, 0.9), "Chicago": (-1.0, 2.3), "Albuquerque": (-
                 "Miami": (-6.8, 0.0)}
 
 
+# GLB hosts on the drawing: colour, and where the box sits relative to its router
+HOST_COLOR = {"web": "#2f855a", "dns": "#6b46c1", "client": "#4a5568"}
+HOST_OFF = {"web4": (6.6, 5.0), "web16": (1.0, -4.6), "dns7": (4.6, 3.0),
+            "dns17": (6.0, -3.6), "client2": (-1.2, -4.6), "client18": (5.2, -2.6)}
+HOST_TITLE = {"web": "web server", "dns": "PowerDNS", "client": "client"}
+
+
 def draw():
     import matplotlib
     matplotlib.use("Agg")
@@ -322,12 +461,22 @@ def draw():
                 color="#2a6fdb" if dc else ("#c05621" if rr else "#444444"),
                 fontweight="bold" if dc else "normal",
                 bbox=dict(facecolor="white", edgecolor="none", alpha=0.75, pad=0.6))
+    for h, (n, role) in HOSTS.items():
+        x, y = pos[n]
+        hx, hy = x + HOST_OFF[h][0], y + HOST_OFF[h][1]
+        ax.plot([x, hx], [y, hy], color=HOST_COLOR[role], lw=1.8, zorder=3)
+        ax.text(hx, hy, f"{h} ({HOST_TITLE[role]})\n{host_ip(h)}", fontsize=7.5,
+                ha="center", va="center", zorder=6, color="white", fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.4", facecolor=HOST_COLOR[role],
+                          edgecolor="#1a1a1a", lw=1))
     ax.set_title(f"20-node FRR backbone lab ({len(LINKS)} x 100G links), "
                  f"data centers at N1, N4, N16, N20\n"
                  f"IS-IS L2 (area 49.0001, metric = route km)  ·  iBGP AS {ASN}, "
                  f"route reflectors {RRS[0]} Denver and {RRS[1]} Washington DC\n"
                  f"DC networks on {DC_IF} 172.16.<n>.1/24, BGP communities {DC_ALL_COMM} (any DC) "
                  f"+ {ASN}:1<nnn> (that DC)\n"
+                 f"DNS steering: {GLB_ZONE} answers with {GLB_PRIMARY}, or {GLB_BACKUP} when "
+                 f"{GLB_PRIMARY} is down\n"
                  f"(small circles are link numbers; link k uses 10.1.k.0/31, see address_plan.md)",
                  fontsize=12)
     ax.set_xlim(-126, -66)

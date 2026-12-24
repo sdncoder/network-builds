@@ -1,0 +1,32 @@
+$ORIGIN app.lab.
+$TTL 5
+@        IN SOA ns1 hostmaster 1 3600 600 86400 5
+@        IN NS  ns1
+@        IN NS  ns2
+ns1      IN A   172.16.107.10
+ns2      IN A   172.16.117.10
+
+; Plain records, no steering
+web4     IN A   172.16.104.10
+web16    IN A   172.16.116.10
+
+; Shared by the records below. up(a, b) returns a, or b when a fails its health
+; check (GET /health must answer OK). With both down it returns either one.
+config   IN LUA LUA (
+  "primary='172.16.104.10' backup='172.16.116.10' "
+  "function up(a, b) "
+  "return ifurlup('http://app.lab/health', {{a}, {b}}, "
+  "{stringmatch='OK', timeout=2}) end" )
+
+; Failover: web4, and web16 when it is down
+@        IN LUA A ( ";include('config') return up(primary, backup)" )
+
+; Weighted: 80% web4, 20% web16
+weighted IN LUA A ( ";include('config') "
+  "return pickwrandom({{80, up(primary, backup)[1]}, "
+  "{20, up(backup, primary)[1]}})" )
+
+; Regional: west coast clients get web16, everyone else web4
+region   IN LUA A ( ";include('config') "
+  "if netmask({'172.16.102.0/24'}) then return up(backup, primary) end "
+  "return up(primary, backup)" )

@@ -89,6 +89,27 @@ for node in find_nodes("all"):
 
 `fail_link.py` is a complete example: it shuts Seattle to Denver in the 20-node lab, shows Seattle's route to Albuquerque move, and restores the link.
 
+## Time a DNS failover
+
+`glb_failover.py` tests the [DNS steering](../20node-topology/README.md#dns-steering-glb) in the 20-node lab. It watches both clients, breaks web4 in Chicago for 20 seconds, repairs it, and prints how long the DNS servers and the users took to move to web16 in Albuquerque and back.
+
+```bash
+./glb_failover.py                # stop the web server; the network stays up
+./glb_failover.py --fail link    # shut N4's port to web4 through Netmiko
+./glb_failover.py -v             # also print every sample
+```
+
+```
+===== client2 =====
+                                  to web16    back to web4
+DNS answer from 172.16.107.10     0.9 s       under 1 s
+DNS answer from 172.16.117.10     1.4 s       1.2 s
+User, reusing DNS until TTL       3.6 s       3.5 s
+Failed web requests: 7 of 96
+```
+
+It takes about a minute. Checked over SSH against the 20-node lab in containerlab with FRR 10.2.1, on a cloud Linux machine, not yet through OrbStack.
+
 ## Changes last until the lab is redeployed
 
 The tool only changes the running config. To keep a change, put it in the lab's `build_lab.py`, or keep it in a file and send it again with `config -f` after each deploy.
@@ -105,4 +126,4 @@ Avoid `write memory` on the backbone labs. `configs/<node>/frr.conf` is mounted 
 
 ## How it was checked
 
-Run over SSH against live FRR 8.4.1 containers, wired and configured from this repo's 10-node and 20-node labs and named and labelled the way containerlab does it, plus one leaf of the EVPN lab. The test VM shell also sent the hidden prompt codes (OSC 3008) seen on the real `clab` VM. Not yet run end to end through OrbStack on a Mac or against the labs' FRR 10.2.1 image.
+Run over SSH against live FRR 8.4.1 containers, wired and configured from this repo's 10-node and 20-node labs and named and labelled the way containerlab does it, plus one leaf of the EVPN lab. The test VM shell also sent the hidden prompt codes (OSC 3008) seen on the real `clab` VM. Not yet run end to end through OrbStack on a Mac or against the labs' FRR 10.2.1 image, except `glb_failover.py` (see [above](#time-a-dns-failover)).
