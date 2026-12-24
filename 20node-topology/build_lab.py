@@ -27,6 +27,9 @@ DCS = ("N1", "N4", "N16", "N20")
 # Non-DC routers keep a 172.16.<n>.0/24 blackhole as a stand-in prefix.
 DC_IF = "dc0"
 DC_ALL_COMM = f"{ASN}:1000"
+# Extra dummy interfaces: node -> [(name, address)]. Local to the router: not
+# in IS-IS and not announced in BGP.
+EXTRA_IFS = {"N4": [("loop44", "172.16.44.1/24")]}
 
 
 def dc_comm(n):
@@ -111,11 +114,14 @@ def build():
               "        - configs/daemons:/etc/frr/daemons",
               "        - configs/vtysh.conf:/etc/frr/vtysh.conf",
               f"        - configs/{n}/frr.conf:/etc/frr/frr.conf"]
-        if n in DCS:
-            # dummy interface for the DC network; zebra adds 172.16.<n>.1/24
-            # from frr.conf as soon as the interface appears
-            t += ["      exec:", f"        - ip link add {DC_IF} type dummy",
-                  f"        - ip link set {DC_IF} up"]
+        # dummy interfaces (the DC network and any extras); zebra adds the
+        # address from frr.conf as soon as the interface appears
+        dummies = ([DC_IF] if n in DCS else []) + [ifn for ifn, _ in EXTRA_IFS.get(n, [])]
+        if dummies:
+            t.append("      exec:")
+        for ifn in dummies:
+            t += [f"        - ip link add {ifn} type dummy",
+                  f"        - ip link set {ifn} up"]
     t += ["", "  links:"]
     for k, a, ia, _, b, ib, _, km in link_rows:
         t.append(f'    - endpoints: ["{a}:{ia}", "{b}:{ib}"]   # link {k}, '
@@ -154,6 +160,10 @@ def build():
             c += [f"interface {DC_IF}",
                   f" description {SITES[n][0]} data center network (dummy, created by containerlab exec)",
                   f" ip address 172.16.{i}.1/24", "exit", "!"]
+        for ifn, ip in EXTRA_IFS.get(n, []):
+            c += [f"interface {ifn}",
+                  " description local loopback, not advertised (dummy, created by containerlab exec)",
+                  f" ip address {ip}", "exit", "!"]
         c += [f"router bgp {ASN}", f" bgp router-id {lo}",
               " no bgp default ipv4-unicast", " bgp log-neighbor-changes"]
         if n in RRS:
