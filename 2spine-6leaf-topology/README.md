@@ -88,6 +88,24 @@ sudo containerlab inspect -t evpn-vxlan.clab.yml   # 20 nodes, state running
 
 The deploy output shows each leaf's `exec` (`sh /root/evpn.sh`); it should print nothing else. Give it about 30 seconds for BGP to come up.
 
+## Wake all hosts
+
+Leaves learn a host's MAC and IP only when the host sends traffic, and a quiet host's MAC ages out after about 5 minutes. If a MAC or IP is missing on a leaf, have every host ping its anycast gateway (from the OrbStack VM):
+
+```bash
+for i in $(seq 1 12); do
+  gw=$([ $((i%2)) = 1 ] && echo 192.168.10.254 || echo 192.168.20.254)
+  echo "h$i: $(sudo docker exec clab-evpn-vxlan-h$i ping -c2 $gw | grep loss)"
+done
+```
+
+Every host should show `0% packet loss`. Odd hosts are in VLAN 10 / VNI 10010, even hosts in VLAN 20 / VNI 10020. Then, on any leaf:
+
+```
+show evpn mac vni all                # 1 local and 5 remote host MACs per L2 VNI
+show evpn arp-cache vni all          # the IP for each MAC
+```
+
 ## Check it
 
 ```bash
