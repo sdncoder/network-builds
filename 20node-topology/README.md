@@ -433,6 +433,36 @@ show bgp ipv4 unicast           # 172.16.1.0/24 to 172.16.20.0/24, plus 172.16.4
 
 On a route reflector (`clab-backbone20-N7` or `-N17`), `show bgp ipv4 unicast summary` shows 19 peers.
 
+## See it as a graph
+
+`containerlab graph` is built in, so there is nothing to install. Current versions show live link state: green when the interfaces on both ends are up, red when one is not. Older versions have a simpler page, so update first (inside the VM):
+
+```bash
+sudo containerlab version upgrade
+```
+
+With the lab deployed, start the page and leave it running. `sudo` is needed to read the link state. Ctrl-C stops the page, not the lab.
+
+```bash
+sudo containerlab graph -t backbone20.clab.yml
+```
+
+Open http://localhost:50080 on the Mac. If that does not load, try http://clab.orb.local:50080.
+
+To see a failure, shut Seattle to Denver (link 4) from a second terminal in the VM. N1-N7 should turn red within a few seconds.
+
+```bash
+sudo docker exec clab-backbone20-N1 vtysh -c "conf t" -c "interface eth4" -c "shutdown"
+sudo docker exec clab-backbone20-N1 vtysh -c "conf t" -c "interface eth4" -c "no shutdown"    # restore
+```
+
+- It shows interface state only: no traffic, IS-IS metrics or path in use.
+- Nodes are drawn in layers, not on a map. Moves made on the page are lost on reload. To keep a layout, arrange it in the Containerlab GUI, which saves `backbone20.clab.yml.annotations.json` for `graph` to read.
+- `pdns7` and `pdns17` have no links of their own (they share the network of `dns7` and `dns17`), so expect them unconnected.
+- The page has no login and listens on all of the VM's interfaces.
+
+More in the [containerlab graph docs](https://containerlab.dev/cmd/graph/).
+
 ## Open up data center nodes
 
 To watch all four data centers at once, open vtysh on N1, N4, N16 and N20 in a 2x2 tmux grid. Save this as `open_dc_nodes.sh` inside the VM (install tmux first if needed: `sudo apt install -y tmux`):
