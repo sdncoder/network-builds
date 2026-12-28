@@ -43,3 +43,18 @@
 | dns17 | DNS server | 172.16.117.10/24 | N17 Washington DC eth5 | 172.16.117.1/24 |
 | client2 | client | 172.16.102.10/24 | N2 San Francisco eth4 | 172.16.102.1/24 |
 | client18 | client | 172.16.118.10/24 | N18 New York eth4 | 172.16.118.1/24 |
+
+| Link | A side | A address | B side | B address | Use |
+|------|--------|-----------|--------|-----------|-----|
+| E1 | N2 San Francisco eth6 | 100.64.1.0/31 | isp1 eth1 | 100.64.1.1/31 | eBGP, AS 65000 to AS 64501 |
+| E2 | N3 Los Angeles eth4 | 100.64.2.0/31 | isp1 eth2 | 100.64.2.1/31 | eBGP, AS 65000 to AS 64501 |
+| E3 | N18 New York eth6 | 100.64.3.0/31 | isp2 eth1 | 100.64.3.1/31 | eBGP, AS 65000 to AS 64502 |
+| E4 | N19 Boston eth4 | 100.64.4.0/31 | isp2 eth2 | 100.64.4.1/31 | eBGP, AS 65000 to AS 64502 |
+| E5 | isp1 eth3 | 100.64.5.0/31 | isp2 eth3 | 100.64.5.1/31 | ISP peering, AS 64501 to AS 64502 |
+
+| Host | Role | Address | Router port | Router address |
+|------|------|---------|-------------|------|
+| pop2 | anycast server | 172.16.122.10/24 and 198.51.100.1/32 | N2 San Francisco eth5 | 172.16.122.1/24 |
+| pop18 | anycast server | 172.16.138.10/24 and 198.51.100.1/32 | N18 New York eth5 | 172.16.138.1/24 |
+| user1 | internet user | 192.0.2.10/24 | isp1 eth4 | 192.0.2.1/24 |
+| user2 | internet user | 203.0.113.10/24 | isp2 eth4 | 203.0.113.1/24 |

@@ -7,6 +7,7 @@ sdncoder/network-graphs, 20node-4dc-model/backbone_20node_model.py
 (report.txt there lists the same links and km). Data centers sit at
 N1 Seattle, N4 Chicago, N16 Albuquerque and N20 Miami. DNS servers, web servers
 and clients for DNS steering (GLB) hang off six of the routers, see HOSTS.
+Two external ISP routers, one per coast, connect by eBGP, see ISPS.
 
 Run:  python3 build_lab.py      (needs networkx and matplotlib; pyshp for state outlines)
 """
@@ -55,6 +56,42 @@ GLB_CHECK = 2                     # seconds between health checks
 GLB_PRIMARY, GLB_BACKUP = "web4", "web16"
 GLB_WEIGHTS = (80, 20)            # weighted.app.lab: primary, backup
 GLB_WEST = ["client2"]            # region.app.lab: these clients get the backup (west) site
+
+# Internet edge: two external ISP routers, one per coast. Each connects by eBGP to two
+# backbone routers and to the other ISP, and has one user network behind it.
+ISPS = {   # name: ASN, user network (router .1, user .10), user host
+    "isp1": {"asn": 64501, "coast": "west", "net": "192.0.2", "user": "user1"},
+    "isp2": {"asn": 64502, "coast": "east", "net": "203.0.113", "user": "user2"},
+}
+EDGES = [("N2", "isp1", 10), ("N3", "isp1", 100),      # (router, ISP, MED it sends).
+         ("N18", "isp2", 10), ("N19", "isp2", 100)]    # The ISP prefers the lower MED
+# Anycast: the same address in two PoPs. Each PoP's router has a static route to its
+# server and announces the prefix while that route is there. pop_health.sh removes the
+# route when the server stops answering.
+ANYCAST_NET, ANYCAST_IP = "198.51.100.0/24", "198.51.100.1"
+POPS = {"pop2": "N2", "pop18": "N18"}                  # server: router
+POP_ALL_COMM = f"{ASN}:2000"      # any PoP; 65000:2<nnn> is that PoP, e.g. 65000:2018
+ISP_USE_LAST = 80                 # community <ISP ASN>:80 asks the ISP to use the path last
+EBGP_BFD = (3, 300)               # missed packets, ms between packets: down in about 1 s
+IBGP_BFD = (5, 1000)              # slower, so IS-IS can reroute first
+
+
+def pop_net(h):
+    return f"172.16.{120 + int(POPS[h][1:])}"
+
+
+def pop_comm(n):
+    return f"{ASN}:{2000 + int(n[1:])}"
+
+
+def edge_pop(n):
+    """The PoP router on the same ISP as edge router n."""
+    isp = next(i for e, i, _ in EDGES if e == n)
+    return next(e for e, i, _ in EDGES if i == isp and e in POPS.values())
+
+
+def learned_comm(isp):
+    return f"{ASN}:{3000 + list(ISPS).index(isp) + 1}"
 
 
 def host_net(h):
@@ -147,6 +184,23 @@ def build():
         assert n not in [HOSTS[o][0] for o in host_if], f"one host per router: {n}"
         host_if[h] = f"eth{len(ifaces[n]) + 1}"
 
+    # ISP edge links E1.. (100.64.<k>.0/31), then the PoP servers and users
+    edges, isp_if = {}, {i: [] for i in ISPS}     # edges: router -> its eBGP link
+    next_if = {n: len(ifaces[n]) + 1 + sum(r == n for r, _ in HOSTS.values()) for n in NODES}
+    pop_if = {}
+    for h, n in POPS.items():
+        pop_if[h] = f"eth{next_if[n]}"
+        next_if[n] += 1
+    for k, (n, isp, med) in enumerate(EDGES, start=1):
+        ie = f"eth{len(isp_if[isp]) + 1}"
+        edges[n] = {"k": k, "isp": isp, "med": med, "if": f"eth{next_if[n]}", "ip": f"100.64.{k}.0",
+                    "isp_if": ie, "isp_ip": f"100.64.{k}.1"}
+        isp_if[isp].append((ie, f"100.64.{k}.1", n))
+    (i1, i2), kp = ISPS, len(EDGES) + 1
+    isp_if[i1].append((f"eth{len(isp_if[i1]) + 1}", f"100.64.{kp}.0", i2))
+    isp_if[i2].append((f"eth{len(isp_if[i2]) + 1}", f"100.64.{kp}.1", i1))
+    user_if = {i: f"eth{len(isp_if[i]) + 1}" for i in ISPS}
+
     # containerlab topology
     t = [f"name: {LAB}", "", "topology:", "  kinds:", "    linux:",
          f"      image: {IMAGE}", "", "  nodes:"]
@@ -156,11 +210,16 @@ def build():
               "        - configs/daemons:/etc/frr/daemons",
               "        - configs/vtysh.conf:/etc/frr/vtysh.conf",
               f"        - configs/{n}/frr.conf:/etc/frr/frr.conf"]
+        if n in POPS.values():
+            t.append("        - pop_health.sh:/usr/local/bin/pop_health:ro")
         # dummy interfaces (the DC network and any extras); zebra adds the
         # address from frr.conf as soon as the interface appears
         dummies = ([DC_IF] if n in DCS else []) + [ifn for ifn, _ in EXTRA_IFS.get(n, [])]
-        if dummies:
+        if dummies or n in POPS.values():
             t.append("      exec:")
+        for h in [h for h, r in POPS.items() if r == n]:
+            t.append(f'        - sh -c "nohup pop_health {pop_net(h)}.10 {ANYCAST_NET} '
+                     f'>/tmp/pop_health.log 2>&1 &"')
         for ifn in dummies:
             t += [f"        - ip link add {ifn} type dummy",
                   f"        - ip link set {ifn} up"]
@@ -174,7 +233,8 @@ def build():
                   "        - glb_watch.sh:/usr/local/bin/glb_watch:ro"]
         t += ["      exec:", f"        - ip addr add {host_ip(h)}/24 dev eth1",
               f"        - ip route add 172.16.0.0/16 via {host_net(h)}.1",
-              f"        - ip route add 10.0.0.0/8 via {host_net(h)}.1"]
+              f"        - ip route add 10.0.0.0/8 via {host_net(h)}.1",
+              f"        - ip route add {ANYCAST_NET} via {host_net(h)}.1"]
         if role == "web":
             t.append("        - httpd -p 80 -h /www")
         if role == "dns":
@@ -187,6 +247,28 @@ def build():
                   "        - configs/dns/pdns.conf:/etc/powerdns/pdns.conf:ro",
                   "        - configs/dns/named.conf:/etc/powerdns/named.conf:ro",
                   f"        - configs/dns/{GLB_ZONE}.zone:/etc/powerdns/{GLB_ZONE}.zone:ro"]
+    for isp, d in ISPS.items():
+        t += [f"    {isp}:   # external ISP, {d['coast']} coast, AS {d['asn']}", "      kind: linux",
+              "      binds:", "        - configs/daemons:/etc/frr/daemons",
+              "        - configs/vtysh.conf:/etc/frr/vtysh.conf",
+              f"        - configs/{isp}/frr.conf:/etc/frr/frr.conf"]
+    for h, n in POPS.items():
+        gw = f"{pop_net(h)}.1"
+        t += [f"    {h}:   # anycast server at {n} {SITES[n][0]}", "      kind: linux",
+              f"      image: {HOST_IMAGE}", "      binds:", f"        - configs/{h}/www:/www:ro",
+              "      exec:", f"        - ip addr add {pop_net(h)}.10/24 dev eth1",
+              f"        - ip addr add {ANYCAST_IP}/32 dev lo"]
+        t += [f"        - ip route add {net} via {gw}" for net in
+              ["172.16.0.0/16", "10.0.0.0/8"] + [f"{d['net']}.0/24" for d in ISPS.values()]]
+        t.append("        - httpd -p 80 -h /www")
+    for isp, d in ISPS.items():
+        t += [f"    {d['user']}:   # internet user behind {isp}", "      kind: linux",
+              f"      image: {HOST_IMAGE}", "      binds:",
+              "        - configs/users/names:/etc/lab_names:ro",
+              "        - anycast_watch.sh:/usr/local/bin/anycast_watch:ro",
+              "      exec:", f"        - ip addr add {d['net']}.10/24 dev eth1"]
+        t += [f"        - ip route add {net} via {d['net']}.1" for net in
+              [ANYCAST_NET] + [f"{o['net']}.0/24" for o in ISPS.values() if o is not d]]
     t += ["", "  links:"]
     for k, a, ia, _, b, ib, _, km in link_rows:
         t.append(f'    - endpoints: ["{a}:{ia}", "{b}:{ib}"]   # link {k}, '
@@ -194,6 +276,16 @@ def build():
     for h, (n, role) in HOSTS.items():
         t.append(f'    - endpoints: ["{n}:{host_if[h]}", "{h}:eth1"]   # {ROLE_TEXT[role]}, '
                  f'{host_net(h)}.0/24')
+    for h, n in POPS.items():
+        t.append(f'    - endpoints: ["{n}:{pop_if[h]}", "{h}:eth1"]   # anycast server, '
+                 f'{pop_net(h)}.0/24')
+    for n, e in edges.items():
+        t.append(f'    - endpoints: ["{n}:{e["if"]}", "{e["isp"]}:{e["isp_if"]}"]   # E{e["k"]}, eBGP, '
+                 f'100.64.{e["k"]}.0/31')
+    t.append(f'    - endpoints: ["{i1}:{isp_if[i1][-1][0]}", "{i2}:{isp_if[i2][-1][0]}"]   # E{kp}, '
+             f'ISP to ISP peering, 100.64.{kp}.0/31')
+    for isp, d in ISPS.items():
+        t.append(f'    - endpoints: ["{isp}:{user_if[isp]}", "{d["user"]}:eth1"]   # user, {d["net"]}.0/24')
     (HERE / f"{LAB}.clab.yml").write_text("\n".join(t) + "\n")
 
     # FRR configs
@@ -209,6 +301,9 @@ def build():
              "ip forwarding", "!"]
         if n not in DCS:
             c += [f"ip route 172.16.{i}.0/24 blackhole", "!"]
+        for h in [h for h, r in POPS.items() if r == n]:
+            c += [f"ip route {ANYCAST_NET} {pop_net(h)}.10", "!"]
+        c += bfd_profiles(ebgp=n in edges, ibgp=True)
         c += [
              # router isis comes before the interfaces: an interface metric over 63
              # is only accepted once metric-style wide is set
@@ -235,15 +330,29 @@ def build():
         for h in [h for h, (r, _) in HOSTS.items() if r == n]:
             c += [f"interface {host_if[h]}", f" description to {h} ({ROLE_TEXT[HOSTS[h][1]]})",
                   f" ip address {host_net(h)}.1/24", "exit", "!"]
+        for h in [h for h, r in POPS.items() if r == n]:
+            c += [f"interface {pop_if[h]}", f" description to {h} (anycast server)",
+                  f" ip address {pop_net(h)}.1/24", "exit", "!"]
+        e = edges.get(n)
+        if e:
+            d = ISPS[e["isp"]]
+            c += [f"interface {e['if']}",
+                  f" description to {e['isp']} AS {d['asn']} (E{e['k']}, eBGP, not in IS-IS)",
+                  f" ip address {e['ip']}/31", "exit", "!"]
         c += [f"router bgp {ASN}", f" bgp router-id {lo}",
               " no bgp default ipv4-unicast", " bgp log-neighbor-changes"]
         if n in RRS:
             c.append(f" bgp cluster-id 10.0.0.255")
         c += [" neighbor IBGP peer-group", f" neighbor IBGP remote-as {ASN}",
-              " neighbor IBGP update-source lo"]
+              " neighbor IBGP update-source lo",
+              " neighbor IBGP bfd", " neighbor IBGP bfd profile IBGP"]
         peers = [p for p in NODES if p != n] if n in RRS else list(RRS)
         for p in peers:
             c.append(f" neighbor 10.0.0.{num(p)} peer-group IBGP")
+        if e:
+            c += [f" neighbor {e['isp_ip']} remote-as {d['asn']}",
+                  f" neighbor {e['isp_ip']} description {e['isp']}",
+                  f" neighbor {e['isp_ip']} bfd", f" neighbor {e['isp_ip']} bfd profile EBGP"]
         nets = [f"172.16.{i}.0/24"] + [str(ipaddress.ip_interface(ip).network)
                                        for _, ip in EXTRA_IFS.get(n, [])]
         nets += [f"{host_net(h)}.0/24" for h, (r, _) in HOSTS.items() if r == n]
@@ -251,7 +360,15 @@ def build():
         for net in nets:
             rmap = "DC-BACKUP" if net in DR_BACKUP.get(n, []) else "DC-NETWORK"
             c.append(f"  network {net}" + (f" route-map {rmap}" if n in DCS else ""))
+        if n in POPS.values():
+            c.append(f"  network {ANYCAST_NET} route-map POP-ANYCAST")
         c.append("  neighbor IBGP activate")
+        if e:
+            c += ["  neighbor IBGP next-hop-self",
+                  f"  neighbor {e['isp_ip']} activate",
+                  f"  neighbor {e['isp_ip']} route-map ISP-IN in",
+                  f"  neighbor {e['isp_ip']} route-map ISP-OUT out",
+                  f"  neighbor {e['isp_ip']} maximum-prefix 10"]
         if n in RRS:
             c += ["  neighbor IBGP route-reflector-client",
                   "  neighbor IBGP route-map RR-IN in"]
@@ -276,11 +393,25 @@ def build():
                   f" set local-preference {BACKUP_PREF}", "exit", "!",
                   "route-map RR-IN permit 100",
                   " description everything else unchanged", "exit", "!"]
+        if n in POPS.values():
+            c += ["route-map POP-ANYCAST permit 10", f" description tag the {SITES[n][0]} PoP",
+                  f" set community {POP_ALL_COMM} {pop_comm(n)}", "exit", "!"]
+        if e:
+            c += edge_policy(n, e)
         c.append("end")
         (cfg / n).mkdir(exist_ok=True)
         (cfg / n / "frr.conf").write_text("\n".join(c) + "\n")
 
     build_glb(cfg)
+    build_isps(cfg, isp_if, user_if)
+
+    # address -> name, so anycast_watch can print the path a user takes
+    names = [(ip, x) for _, a, _, ipa, b, _, ipb, _ in link_rows for ip, x in ((ipa, a), (ipb, b))]
+    names += [(e["ip"], n) for n, e in edges.items()]
+    names += [(ip, i) for i, ports in isp_if.items() for _, ip, _ in ports]
+    names += [(f"{d['net']}.1", i) for i, d in ISPS.items()]
+    (cfg / "users").mkdir(exist_ok=True)
+    (cfg / "users" / "names").write_text("".join(f"{ip} {x}\n" for ip, x in names))
 
     rows = ["| Link | A side | A address | B side | B address | Route km (IS-IS metric) |",
             "|------|--------|-----------|--------|-----------|------|"]
@@ -292,8 +423,112 @@ def build():
     for h, (n, role) in HOSTS.items():
         rows.append(f"| {h} | {ROLE_TEXT[role]} | {host_ip(h)}/24 | {n} {SITES[n][0]} "
                     f"{host_if[h]} | {host_net(h)}.1/24 |")
+    rows += ["", "| Link | A side | A address | B side | B address | Use |",
+             "|------|--------|-----------|--------|-----------|-----|"]
+    for n, e in edges.items():
+        rows.append(f"| E{e['k']} | {n} {SITES[n][0]} {e['if']} | {e['ip']}/31 | {e['isp']} {e['isp_if']} "
+                    f"| {e['isp_ip']}/31 | eBGP, AS {ASN} to AS {ISPS[e['isp']]['asn']} |")
+    rows.append(f"| E{kp} | {i1} {isp_if[i1][-1][0]} | {isp_if[i1][-1][1]}/31 | {i2} {isp_if[i2][-1][0]} "
+                f"| {isp_if[i2][-1][1]}/31 | ISP peering, AS {ISPS[i1]['asn']} to AS {ISPS[i2]['asn']} |")
+    rows += ["", "| Host | Role | Address | Router port | Router address |",
+             "|------|------|---------|-------------|------|"]
+    for h, n in POPS.items():
+        rows.append(f"| {h} | anycast server | {pop_net(h)}.10/24 and {ANYCAST_IP}/32 | "
+                    f"{n} {SITES[n][0]} {pop_if[h]} | {pop_net(h)}.1/24 |")
+    for isp, d in ISPS.items():
+        rows.append(f"| {d['user']} | internet user | {d['net']}.10/24 | {isp} {user_if[isp]} | "
+                    f"{d['net']}.1/24 |")
     (HERE / "address_plan.md").write_text("\n".join(rows) + "\n")
     return ifaces
+
+
+def bfd_profiles(ebgp, ibgp):
+    c = ["bfd"]
+    for name, on, (mult, ms) in (("EBGP", ebgp, EBGP_BFD), ("IBGP", ibgp, IBGP_BFD)):
+        if on:
+            c += [f" profile {name}", f"  detect-multiplier {mult}", f"  transmit-interval {ms}",
+                  f"  receive-interval {ms}", " exit", " !"]
+    return c + ["exit", "!"]
+
+
+def edge_policy(n, e):
+    """Routing policy between a backbone edge router and its ISP."""
+    isp, pop, asn = e["isp"], edge_pop(n), ISPS[e["isp"]]["asn"]
+    c = [f"ip prefix-list ANYCAST seq 5 permit {ANYCAST_NET}"]
+    c += [f"ip prefix-list INTERNET seq {5 * k} permit {d['net']}.0/24"
+          for k, d in enumerate(ISPS.values(), 1)]
+    # steer.sh adds "seq 5 permit <prefix>" here to pull a destination to this exit
+    c += ["ip prefix-list STEER-HERE seq 100 deny any",
+          f"bgp community-list standard LOCAL-POP seq 5 permit {pop_comm(pop)}", "!",
+          "route-map ISP-IN permit 10", " description send this traffic out here",
+          " match ip address prefix-list STEER-HERE", " set local-preference 200",
+          f" set community {learned_comm(isp)}", "exit", "!",
+          "route-map ISP-IN permit 20", f" description normal routes from {isp}, all else dropped",
+          " match ip address prefix-list INTERNET", f" set community {learned_comm(isp)}", "exit", "!"]
+    # what the ISP hears: only the anycast prefix, and only while the PoP on this coast has it
+    for name, what, extra in (
+            ("ISP-OUT", "normal", []),
+            ("ISP-OUT-PREPEND", "longer AS path", [f" set as-path prepend {ASN} {ASN} {ASN}"]),
+            ("ISP-OUT-BACKUP", "ask the ISP to use us last",
+             [f" set community {asn}:{ISP_USE_LAST}"])):
+        c += [f"route-map {name} permit 10", f" description {what}",
+              " match ip address prefix-list ANYCAST", " match community LOCAL-POP",
+              f" set metric {e['med']}"]
+        c += extra if name == "ISP-OUT-BACKUP" else [" set community none"] + extra
+        c += ["exit", "!"]
+    return c + ["route-map ISP-OUT-NONE deny 10", " description announce nothing", "exit", "!"]
+
+
+def build_isps(cfg, isp_if, user_if):
+    """FRR configs of the two ISPs, and the web pages of the anycast servers."""
+    for h, n in POPS.items():
+        www = cfg / h / "www"
+        www.mkdir(parents=True, exist_ok=True)
+        (www / "index.html").write_text(f"{h} {n} {SITES[n][0]} {ANYCAST_IP}\n")
+        (www / "health").write_text("OK\n")
+    peer = {i: next(o for o in ISPS if o != i) for i in ISPS}
+    for isp, d in ISPS.items():
+        asn, (*cust, (pif, pip, _)) = d["asn"], isp_if[isp]
+        far = {n: f"{ip.rsplit('.', 1)[0]}.0" for _, ip, n in cust}
+        peer_ip = isp_if[peer[isp]][-1][1]
+        c = ["frr version 10.2.1", "frr defaults traditional", f"hostname {isp}",
+             "log syslog informational", "service integrated-vtysh-config", "ip forwarding", "!"]
+        c += bfd_profiles(ebgp=True, ibgp=False)
+        for ifn, ip, n in cust:
+            c += [f"interface {ifn}", f" description to customer AS {ASN} {n} {SITES[n][0]}",
+                  f" ip address {ip}/31", "exit", "!"]
+        c += [f"interface {pif}", f" description to peer {peer[isp]} AS {ISPS[peer[isp]]['asn']}",
+              f" ip address {pip}/31", "exit", "!",
+              f"interface {user_if[isp]}", f" description to {d['user']}",
+              f" ip address {d['net']}.1/24", "exit", "!",
+              f"router bgp {asn}", f" bgp router-id {d['net']}.1",
+              " no bgp default ipv4-unicast", " bgp log-neighbor-changes"]
+        for nb, ras, text in [(ip, ASN, f"customer {n}") for n, ip in far.items()] + [
+                (peer_ip, ISPS[peer[isp]]["asn"], f"peer {peer[isp]}")]:
+            c += [f" neighbor {nb} remote-as {ras}", f" neighbor {nb} description {text}",
+                  f" neighbor {nb} bfd", f" neighbor {nb} bfd profile EBGP"]
+        c += [" !", " address-family ipv4 unicast", f"  network {d['net']}.0/24"]
+        for ip in far.values():
+            c += [f"  neighbor {ip} activate", f"  neighbor {ip} route-map CUSTOMER-IN in",
+                  f"  neighbor {ip} route-map CUSTOMER-OUT out", f"  neighbor {ip} maximum-prefix 10"]
+        c += [f"  neighbor {peer_ip} activate", f"  neighbor {peer_ip} route-map PEER-IN in",
+              f"  neighbor {peer_ip} route-map PEER-OUT out", " exit-address-family", "exit", "!",
+              f"ip prefix-list CUSTOMER seq 5 permit {ANYCAST_NET}",
+              f"bgp community-list standard USE-LAST seq 5 permit {asn}:{ISP_USE_LAST}",
+              f"bgp as-path access-list OWN-AND-CUSTOMER seq 5 permit ^$",
+              f"bgp as-path access-list OWN-AND-CUSTOMER seq 10 permit ^{ASN}(_{ASN})*$", "!",
+              "route-map CUSTOMER-IN permit 10",
+              " description the customer asked us to use this path last",
+              " match ip address prefix-list CUSTOMER", " match community USE-LAST",
+              f" set local-preference {ISP_USE_LAST}", "exit", "!",
+              "route-map CUSTOMER-IN permit 20", " description customer routes beat peer routes",
+              " match ip address prefix-list CUSTOMER", " set local-preference 200", "exit", "!",
+              "route-map PEER-IN permit 10", " set local-preference 100", "exit", "!",
+              "route-map CUSTOMER-OUT permit 10", " description customers get every route", "exit", "!",
+              "route-map PEER-OUT permit 10", " description peers get our own and customer routes only",
+              " match as-path OWN-AND-CUSTOMER", "exit", "!", "end"]
+        (cfg / isp).mkdir(exist_ok=True)
+        (cfg / isp / "frr.conf").write_text("\n".join(c) + "\n")
 
 
 ROLE_TEXT = {"web": "web server", "dns": "DNS server", "client": "client"}
@@ -368,7 +603,7 @@ ripngd=no
 ldpd=no
 pimd=no
 staticd=yes
-bfdd=no
+bfdd=yes
 fabricd=no
 
 vtysh_enable=yes
@@ -376,6 +611,7 @@ zebra_options="  -A 127.0.0.1 -s 90000000"
 bgpd_options="   -A 127.0.0.1"
 isisd_options="  -A 127.0.0.1"
 staticd_options="-A 127.0.0.1"
+bfdd_options="   -A 127.0.0.1"
 """
 
 BASEMAP_URL = ("https://naturalearth.s3.amazonaws.com/110m_cultural/"
@@ -424,8 +660,46 @@ DC_LABEL_OFF = {"Seattle": (6.6, 0.9), "Chicago": (-1.0, 2.3), "Albuquerque": (-
 # GLB hosts on the drawing: colour, and where the box sits relative to its router
 HOST_COLOR = {"web": "#2f855a", "dns": "#6b46c1", "client": "#4a5568"}
 HOST_OFF = {"web4": (6.6, 5.0), "web16": (1.0, -4.6), "dns7": (4.6, 3.0),
-            "dns17": (6.0, -3.6), "client2": (-1.2, -4.6), "client18": (5.2, -2.6)}
+            "dns17": (4.6, -5.6), "client2": (-6.6, 3.4), "client18": (8.0, -5.6)}
+# the ISP edge on the drawing: (lon, lat) of each box
+EDGE_POS = {"pop2": (-130.2, 38.4), "isp1": (-129.6, 33.4), "user1": (-131.0, 29.4),
+            "pop18": (-65.0, 38.0), "isp2": (-60.6, 41.6), "user2": (-60.6, 45.6)}
+ISP_COLOR, POP_COLOR = "#97266d", "#b7791f"
 HOST_TITLE = {"web": "web server", "dns": "PowerDNS", "client": "client"}
+
+
+def draw_edge(ax, pos):
+    """The ISPs, their users and the anycast servers, outside the map."""
+    def box(name, text, color):
+        x, y = EDGE_POS[name]
+        ax.text(x, y, text, fontsize=7.5, ha="center", va="center", zorder=7, color="white",
+                fontweight="bold", bbox=dict(boxstyle="round,pad=0.45", facecolor=color,
+                                             edgecolor="#1a1a1a", lw=1))
+
+    def tag(x, y, text):
+        ax.text(x, y, text, fontsize=6.5, color=ISP_COLOR, ha="center", va="center", zorder=6,
+                fontweight="bold", bbox=dict(boxstyle="round,pad=0.2", facecolor="white",
+                                             edgecolor=ISP_COLOR, lw=0.7))
+
+    def line(a, b, color, **kw):
+        ax.plot([a[0], b[0]], [a[1], b[1]], color=color, zorder=3, **{"lw": 2, **kw})
+
+    for h, n in POPS.items():
+        line(pos[n], EDGE_POS[h], POP_COLOR)
+        box(h, f"{h} (anycast)\n{ANYCAST_IP}", POP_COLOR)
+    for k, (n, isp, _) in enumerate(EDGES, start=1):
+        a, b = pos[n], EDGE_POS[isp]
+        line(a, b, ISP_COLOR)
+        tag(a[0] + 0.5 * (b[0] - a[0]), a[1] + 0.5 * (b[1] - a[1]), f"E{k}")
+    for isp, d in ISPS.items():
+        line(EDGE_POS[isp], EDGE_POS[d["user"]], HOST_COLOR["client"])
+        box(isp, f"{isp} (external ISP)\nAS {d['asn']}", ISP_COLOR)
+        box(d["user"], f"{d['user']} (internet user)\n{d['net']}.10", HOST_COLOR["client"])
+    # the ISP to ISP peering runs around the bottom of the map
+    (x1, y1), (x2, y2) = (EDGE_POS[i] for i in ISPS)
+    xs = [x1 + 2.8, x1 + 2.8, x2 + 2.6, x2 + 2.6]
+    ax.plot(xs, [y1, 22.6, 22.6, y2], color=ISP_COLOR, lw=2, ls=(0, (5, 3)), zorder=1)
+    tag((xs[0] + xs[2]) / 2 - 8, 22.6, f"E{len(EDGES) + 1}: ISP to ISP peering, 100.64.{len(EDGES) + 1}.0/31")
 
 
 def draw():
@@ -434,7 +708,7 @@ def draw():
     import matplotlib.pyplot as plt
 
     pos = {n: (lon, lat) for n, (_, lat, lon) in SITES.items()}
-    fig, ax = plt.subplots(figsize=(13, 8))
+    fig, ax = plt.subplots(figsize=(15.5, 8))
     for ring in state_outlines():
         xs, ys = zip(*ring)
         ax.fill(xs, ys, facecolor="#f3f3f0", edgecolor="#c9c9c4", lw=0.6, zorder=0)
@@ -469,6 +743,7 @@ def draw():
                 ha="center", va="center", zorder=6, color="white", fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.4", facecolor=HOST_COLOR[role],
                           edgecolor="#1a1a1a", lw=1))
+    draw_edge(ax, pos)
     ax.set_title(f"20-node FRR backbone lab ({len(LINKS)} x 100G links), "
                  f"data centers at N1, N4, N16, N20\n"
                  f"IS-IS L2 (area 49.0001, metric = route km)  ·  iBGP AS {ASN}, "
@@ -477,10 +752,12 @@ def draw():
                  f"+ {ASN}:1<nnn> (that DC)\n"
                  f"DNS steering: {GLB_ZONE} answers with {GLB_PRIMARY}, or {GLB_BACKUP} when "
                  f"{GLB_PRIMARY} is down\n"
+                 f"Internet edge: eBGP + BFD to two ISPs, anycast {ANYCAST_IP} at "
+                 f"{' and '.join(f'{n} {SITES[n][0]}' for n in POPS.values())}\n"
                  f"(small circles are link numbers; link k uses 10.1.k.0/31, see address_plan.md)",
                  fontsize=12)
-    ax.set_xlim(-126, -66)
-    ax.set_ylim(23.5, 50)
+    ax.set_xlim(-134.5, -56.5)
+    ax.set_ylim(21.5, 50)
     ax.set_aspect(1 / math.cos(math.radians(38)))
     ax.axis("off")
     fig.savefig(HERE / "topology.png", dpi=110, bbox_inches="tight", facecolor="white")
