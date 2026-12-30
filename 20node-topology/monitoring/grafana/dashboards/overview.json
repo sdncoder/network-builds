@@ -1,0 +1,3823 @@
+{
+ "uid": "backbone20",
+ "title": "20-node overview",
+ "description": "Health and traffic of the 20-node backbone lab",
+ "tags": [
+  "backbone20"
+ ],
+ "schemaVersion": 41,
+ "refresh": "5s",
+ "time": {
+  "from": "now-15m",
+  "to": "now"
+ },
+ "timepicker": {
+  "refresh_intervals": [
+   "5s",
+   "10s",
+   "30s",
+   "1m"
+  ]
+ },
+ "templating": {
+  "list": []
+ },
+ "panels": [
+  {
+   "type": "stat",
+   "title": "Routers up (of 20)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 5,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(frr_status_up)",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#0aac23",
+        "value": 20
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "id": 1
+  },
+  {
+   "type": "stat",
+   "title": "Links up (of 34)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 5,
+    "y": 0,
+    "w": 5,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(lab:link_up)",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#0aac23",
+        "value": 34
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "id": 2
+  },
+  {
+   "type": "stat",
+   "title": "BGP sessions up (of 78)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 10,
+    "y": 0,
+    "w": 5,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(lab:bgp_session_up)",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#0aac23",
+        "value": 78
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "description": "Counted at each of our routers, so a session inside the backbone counts twice. All of them have BFD.",
+   "id": 3
+  },
+  {
+   "type": "stat",
+   "title": "BFD sessions up (of 78)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 15,
+    "y": 0,
+    "w": 5,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(frr_bfd_peer_state)",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#0aac23",
+        "value": 78
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "id": 4
+  },
+  {
+   "type": "stat",
+   "title": "Traffic on all links",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 0,
+    "w": 4,
+    "h": 3
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(lab:interface_tx_bps{kind=\"backbone\"})",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "textMode": "value",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bps",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "id": 5
+  },
+  {
+   "type": "canvas",
+   "title": "Links and routers (click a router to open it)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 3,
+    "w": 15,
+    "h": 17
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "lab:link_map",
+     "legendFormat": "link {{link}}",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "frr_status_up or up{job=\"frr\"} == 0",
+     "legendFormat": "router {{node}}",
+     "instant": true,
+     "range": false,
+     "format": "time_series"
+    }
+   ],
+   "options": {
+    "inlineEditing": false,
+    "showAdvancedTypes": true,
+    "panZoom": false,
+    "root": {
+     "type": "frame",
+     "name": "map",
+     "elements": [
+      {
+       "type": "rectangle",
+       "name": "N1",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N1"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N1",
+         "url": "/d/backbone20-router/20-node-router?var-node=N1"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N1",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 2.86,
+        "right": 92.54,
+        "top": 3.9,
+        "bottom": 89.9,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": -0.006,
+          "y": -1.0
+         },
+         "target": {
+          "x": 0.006,
+          "y": 1.0
+         },
+         "targetName": "N2",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 1",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 0.188,
+          "y": -1.0
+         },
+         "target": {
+          "x": -0.188,
+          "y": 1.0
+         },
+         "targetName": "N3",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 2",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 0.902,
+          "y": -1.0
+         },
+         "target": {
+          "x": -0.902,
+          "y": 1.0
+         },
+         "targetName": "N6",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 3",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 1.0,
+          "y": -0.761
+         },
+         "target": {
+          "x": -1.0,
+          "y": 0.761
+         },
+         "targetName": "N7",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 4",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N2",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N2"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N2",
+         "url": "/d/backbone20-router/20-node-router?var-node=N2"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N2",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 2.7,
+        "right": 92.7,
+        "top": 41.85,
+        "bottom": 51.95,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 0.752,
+          "y": -1.0
+         },
+         "target": {
+          "x": -0.752,
+          "y": 1.0
+         },
+         "targetName": "N3",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 5",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 1.0,
+          "y": 0.444
+         },
+         "target": {
+          "x": -1.0,
+          "y": -0.444
+         },
+         "targetName": "N6",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 6",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N3",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N3"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N3",
+         "url": "/d/backbone20-router/20-node-router?var-node=N3"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N3",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 9.94,
+        "right": 85.46,
+        "top": 54.84,
+        "bottom": 38.96,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1.0,
+          "y": -0.141
+         },
+         "target": {
+          "x": -1.0,
+          "y": 0.141
+         },
+         "targetName": "N5",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 7",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N4",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N4"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N4",
+         "url": "/d/backbone20-router/20-node-router?var-node=N4"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N4",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 62.99,
+        "right": 32.41,
+        "top": 26.72,
+        "bottom": 67.08,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": -1.0,
+          "y": 0.916
+         },
+         "target": {
+          "x": 1.0,
+          "y": -0.916
+         },
+         "targetName": "N11",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 8",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": -0.499,
+          "y": -1.0
+         },
+         "target": {
+          "x": 0.499,
+          "y": 1.0
+         },
+         "targetName": "N12",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 9",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 0.095,
+          "y": -1.0
+         },
+         "target": {
+          "x": -0.095,
+          "y": 1.0
+         },
+         "targetName": "N13",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 10",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 1.0,
+          "y": -0.104
+         },
+         "target": {
+          "x": -1.0,
+          "y": 0.104
+         },
+         "targetName": "N15",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 11",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N5",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N5"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N5",
+         "url": "/d/backbone20-router/20-node-router?var-node=N5"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N5",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 20.64,
+        "right": 74.76,
+        "top": 56.88,
+        "bottom": 36.92,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1.0,
+          "y": -0.063
+         },
+         "target": {
+          "x": -1.0,
+          "y": 0.063
+         },
+         "targetName": "N8",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 12",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 1.0,
+          "y": 0.44
+         },
+         "target": {
+          "x": -1.0,
+          "y": -0.44
+         },
+         "targetName": "N16",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 13",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N6",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N6"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N6",
+         "url": "/d/backbone20-router/20-node-router?var-node=N6"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N6",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 20.95,
+        "right": 74.45,
+        "top": 30.94,
+        "bottom": 62.86,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1.0,
+          "y": -0.234
+         },
+         "target": {
+          "x": -1.0,
+          "y": 0.234
+         },
+         "targetName": "N7",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 14",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N7",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N7"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N7",
+         "url": "/d/backbone20-router/20-node-router?var-node=N7"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N7",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 32.9,
+        "right": 62.5,
+        "top": 34.72,
+        "bottom": 59.08,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1.0,
+          "y": -0.096
+         },
+         "target": {
+          "x": -1.0,
+          "y": 0.096
+         },
+         "targetName": "N10",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 15",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": -0.234,
+          "y": -1.0
+         },
+         "target": {
+          "x": 0.234,
+          "y": 1.0
+         },
+         "targetName": "N16",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 16",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N8",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N8"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N8",
+         "url": "/d/backbone20-router/20-node-router?var-node=N8"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N8",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 47.1,
+        "right": 48.3,
+        "top": 59.14,
+        "bottom": 34.66,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 0.334,
+          "y": -1.0
+         },
+         "target": {
+          "x": -0.334,
+          "y": 1.0
+         },
+         "targetName": "N9",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 17",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 0.757,
+          "y": 1.0
+         },
+         "target": {
+          "x": -0.757,
+          "y": -1.0
+         },
+         "targetName": "N12",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 18",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": -1.0,
+          "y": 0.341
+         },
+         "target": {
+          "x": 1.0,
+          "y": -0.341
+         },
+         "targetName": "N16",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 19",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N9",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N9"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N9",
+         "url": "/d/backbone20-router/20-node-router?var-node=N9"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N9",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 49.57,
+        "right": 45.83,
+        "top": 69.12,
+        "bottom": 24.68,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 0.058,
+          "y": 1.0
+         },
+         "target": {
+          "x": -0.058,
+          "y": -1.0
+         },
+         "targetName": "N10",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 20",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 1.0,
+          "y": -0.36
+         },
+         "target": {
+          "x": -1.0,
+          "y": 0.36
+         },
+         "targetName": "N20",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 21",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N10",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N10"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N10",
+         "url": "/d/backbone20-router/20-node-router?var-node=N10"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N10",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 50.94,
+        "right": 44.46,
+        "top": 37.06,
+        "bottom": 56.74,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 0.137,
+          "y": 1.0
+         },
+         "target": {
+          "x": -0.137,
+          "y": -1.0
+         },
+         "targetName": "N11",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 22",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": -1.0,
+          "y": -0.505
+         },
+         "target": {
+          "x": 1.0,
+          "y": 0.505
+         },
+         "targetName": "N16",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 23",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N11",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N11"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N11",
+         "url": "/d/backbone20-router/20-node-router?var-node=N11"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N11",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 53.21,
+        "right": 42.19,
+        "top": 14.66,
+        "bottom": 79.14,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1.0,
+          "y": -0.197
+         },
+         "target": {
+          "x": -1.0,
+          "y": 0.197
+         },
+         "targetName": "N19",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 24",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N12",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N12"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N12",
+         "url": "/d/backbone20-router/20-node-router?var-node=N12"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N12",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 58.53,
+        "right": 36.87,
+        "top": 38.76,
+        "bottom": 55.04,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 0.909,
+          "y": -1.0
+         },
+         "target": {
+          "x": -0.909,
+          "y": 1.0
+         },
+         "targetName": "N13",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 25",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N13",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N13"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N13",
+         "url": "/d/backbone20-router/20-node-router?var-node=N13"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N13",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 64.46,
+        "right": 30.94,
+        "top": 47.55,
+        "bottom": 46.25,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 0.672,
+          "y": -1.0
+         },
+         "target": {
+          "x": -0.672,
+          "y": 1.0
+         },
+         "targetName": "N14",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 26",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N14",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N14"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N14",
+         "url": "/d/backbone20-router/20-node-router?var-node=N14"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N14",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 68.6,
+        "right": 26.8,
+        "top": 55.86,
+        "bottom": 37.94,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 0.948,
+          "y": 1.0
+         },
+         "target": {
+          "x": -0.948,
+          "y": -1.0
+         },
+         "targetName": "N17",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 27",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 0.377,
+          "y": -1.0
+         },
+         "target": {
+          "x": -0.377,
+          "y": 1.0
+         },
+         "targetName": "N20",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 28",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N15",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N15"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N15",
+         "url": "/d/backbone20-router/20-node-router?var-node=N15"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N15",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 73.28,
+        "right": 22.12,
+        "top": 28.16,
+        "bottom": 65.64,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1.0,
+          "y": -0.883
+         },
+         "target": {
+          "x": -1.0,
+          "y": 0.883
+         },
+         "targetName": "N17",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 29",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 1.0,
+          "y": 0.132
+         },
+         "target": {
+          "x": -1.0,
+          "y": -0.132
+         },
+         "targetName": "N19",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 30",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N16",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N16"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N16",
+         "url": "/d/backbone20-router/20-node-router?var-node=N16"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N16",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 30.03,
+        "right": 65.37,
+        "top": 51.3,
+        "bottom": 42.5,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "rectangle",
+       "name": "N17",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N17"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N17",
+         "url": "/d/backbone20-router/20-node-router?var-node=N17"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N17",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 81.34,
+        "right": 14.06,
+        "top": 37.75,
+        "bottom": 56.05,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1.0,
+          "y": 0.936
+         },
+         "target": {
+          "x": -1.0,
+          "y": -0.936
+         },
+         "targetName": "N18",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 31",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": -0.167,
+          "y": -1.0
+         },
+         "target": {
+          "x": 0.167,
+          "y": 1.0
+         },
+         "targetName": "N20",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 32",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N18",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N18"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N18",
+         "url": "/d/backbone20-router/20-node-router?var-node=N18"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N18",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 86.59,
+        "right": 8.81,
+        "top": 31.13,
+        "bottom": 62.67,
+        "rotation": 0
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1.0,
+          "y": 0.904
+         },
+         "target": {
+          "x": -1.0,
+          "y": -0.904
+         },
+         "targetName": "N19",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 33",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": -0.284,
+          "y": -1.0
+         },
+         "target": {
+          "x": 0.284,
+          "y": 1.0
+         },
+         "targetName": "N20",
+         "direction": {
+          "mode": "fixed",
+          "fixed": "none"
+         },
+         "color": {
+          "field": "link 34",
+          "fixed": "#6f7378"
+         },
+         "size": {
+          "fixed": 3,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "N19",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N19"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N19",
+         "url": "/d/backbone20-router/20-node-router?var-node=N19"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N19",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 91.7,
+        "right": 3.7,
+        "top": 24.9,
+        "bottom": 68.9,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "rectangle",
+       "name": "N20",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "N20"
+        },
+        "size": 13,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [
+        {
+         "title": "Open N20",
+         "url": "/d/backbone20-router/20-node-router?var-node=N20"
+        }
+       ],
+       "background": {
+        "color": {
+         "field": "router N20",
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 75.88,
+        "right": 19.52,
+        "top": 81.9,
+        "bottom": 11.9,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N1 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Seattle"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": -1.34,
+        "right": 88.34,
+        "top": 10.2,
+        "bottom": 85.8,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N2 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "San Francisco"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": -1.5,
+        "right": 88.5,
+        "top": 48.15,
+        "bottom": 47.85,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N3 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Los Angeles"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 5.74,
+        "right": 81.26,
+        "top": 61.14,
+        "bottom": 34.86,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N4 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Chicago"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 58.79,
+        "right": 28.21,
+        "top": 33.02,
+        "bottom": 62.98,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N5 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Phoenix"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 16.44,
+        "right": 70.56,
+        "top": 63.18,
+        "bottom": 32.82,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N6 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Salt Lake City"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 16.75,
+        "right": 70.25,
+        "top": 37.24,
+        "bottom": 58.76,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N7 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Denver"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 28.7,
+        "right": 58.3,
+        "top": 41.02,
+        "bottom": 54.98,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N8 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Dallas"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 42.9,
+        "right": 44.1,
+        "top": 65.44,
+        "bottom": 30.56,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N9 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Houston"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 45.37,
+        "right": 41.63,
+        "top": 75.42,
+        "bottom": 20.58,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N10 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Kansas City"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 46.74,
+        "right": 40.26,
+        "top": 43.36,
+        "bottom": 52.64,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N11 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Minneapolis"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 49.01,
+        "right": 37.99,
+        "top": 20.96,
+        "bottom": 75.04,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N12 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "St. Louis"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 54.33,
+        "right": 32.67,
+        "top": 45.06,
+        "bottom": 50.94,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N13 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Nashville"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 60.26,
+        "right": 26.74,
+        "top": 53.85,
+        "bottom": 42.15,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N14 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Atlanta"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 64.4,
+        "right": 22.6,
+        "top": 62.16,
+        "bottom": 33.84,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N15 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Cleveland"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 69.08,
+        "right": 17.92,
+        "top": 34.46,
+        "bottom": 61.54,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N16 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Albuquerque"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 25.83,
+        "right": 61.17,
+        "top": 57.6,
+        "bottom": 38.4,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N17 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Washington DC"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 77.14,
+        "right": 9.86,
+        "top": 44.05,
+        "bottom": 51.95,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N18 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "New York"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 82.39,
+        "right": 4.61,
+        "top": 37.43,
+        "bottom": 58.57,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N19 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Boston"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 87.5,
+        "right": -0.5,
+        "top": 31.2,
+        "bottom": 64.8,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "text",
+       "name": "N20 metro",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Miami"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "text"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 71.68,
+        "right": 15.32,
+        "top": 88.2,
+        "bottom": 7.8,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "rectangle",
+       "name": "key down",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "down"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "#dc3c3d"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 1.8,
+        "right": 89.8,
+        "top": 93.7,
+        "bottom": 1.7,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "rectangle",
+       "name": "key idle",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "idle"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "#6f7378"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 10.8,
+        "right": 80.8,
+        "top": 93.7,
+        "bottom": 1.7,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "rectangle",
+       "name": "key 1 Mb/s",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "1 Mb/s"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "#ffffff"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "#2370cd"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 19.8,
+        "right": 71.8,
+        "top": 93.7,
+        "bottom": 1.7,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "rectangle",
+       "name": "key 50 Mb/s",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "50 Mb/s"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "#0b0b0b"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "#6aabf1"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 28.8,
+        "right": 62.8,
+        "top": 93.7,
+        "bottom": 1.7,
+        "rotation": 0
+       },
+       "connections": []
+      },
+      {
+       "type": "rectangle",
+       "name": "key 500 Mb/s",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "500 Mb/s"
+        },
+        "size": 11,
+        "color": {
+         "fixed": "#0b0b0b"
+        },
+        "align": "center",
+        "valign": "middle"
+       },
+       "links": [],
+       "background": {
+        "color": {
+         "fixed": "#cce3fd"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        },
+        "width": 0,
+        "radius": 6
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 37.8,
+        "right": 53.8,
+        "top": 93.7,
+        "bottom": 1.7,
+        "rotation": 0
+       },
+       "connections": []
+      }
+     ],
+     "background": {
+      "color": {
+       "fixed": "transparent"
+      }
+     },
+     "border": {
+      "color": {
+       "fixed": "transparent"
+      }
+     },
+     "constraint": {
+      "horizontal": "left",
+      "vertical": "top"
+     },
+     "placement": {
+      "left": 0,
+      "top": 0,
+      "width": 100,
+      "height": 100
+     }
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bps",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#dc3c3d",
+        "value": null
+       },
+       {
+        "color": "#6f7378",
+        "value": 0
+       },
+       {
+        "color": "#2370cd",
+        "value": 1000000.0
+       },
+       {
+        "color": "#6aabf1",
+        "value": 50000000.0
+       },
+       {
+        "color": "#cce3fd",
+        "value": 500000000.0
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byRegexp",
+       "options": "/^router /"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "none"
+       },
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "#dc3c3d",
+           "value": null
+          },
+          {
+           "color": "#0aac23",
+           "value": 1
+          }
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "id": 6
+  },
+  {
+   "type": "table",
+   "title": "Active alerts",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 15,
+    "y": 3,
+    "w": 9,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "label_replace(label_replace(ALERTS{alertstate=\"firing\"}, \"to\", \"$1\", \"peer\", \"(.+)\"), \"to\", \"$1\", \"peer_name\", \"(.+)\")",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "options": {
+    "cellHeight": "sm",
+    "sortBy": []
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "left"
+     },
+     "noValue": "None: everything is up"
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Router"
+      },
+      "properties": [
+       {
+        "id": "noValue",
+        "value": "-"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Neighbor"
+      },
+      "properties": [
+       {
+        "id": "noValue",
+        "value": "-"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Link"
+      },
+      "properties": [
+       {
+        "id": "noValue",
+        "value": "-"
+       }
+      ]
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "filterFieldsByName",
+     "options": {
+      "include": {
+       "names": [
+        "alertname",
+        "node",
+        "to",
+        "link"
+       ]
+      }
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "alertname": 0,
+       "node": 1,
+       "to": 2,
+       "link": 3
+      },
+      "renameByName": {
+       "alertname": "Alert",
+       "node": "Router",
+       "to": "Neighbor",
+       "link": "Link"
+      }
+     }
+    }
+   ],
+   "id": 7
+  },
+  {
+   "type": "timeseries",
+   "title": "Sessions down",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 15,
+    "y": 11,
+    "w": 9,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "count(isis_neighbor_up == 0) or vector(0)",
+     "legendFormat": "IS-IS",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "count(lab:bgp_session_up == 0) or vector(0)",
+     "legendFormat": "BGP",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "count(frr_bfd_peer_state == 0) or vector(0)",
+     "legendFormat": "BFD",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "calcs": [],
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "axisSoftMax": 5
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "IS-IS"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "BGP"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e76624"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "BFD"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00a888"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "id": 8
+  },
+  {
+   "type": "timeseries",
+   "title": "Busiest links, each direction (top 8 in this time range)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 20,
+    "w": 24,
+    "h": 9
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "lab:interface_tx_bps{kind=\"backbone\"} and on(name) topk(8, max_over_time(lab:interface_tx_bps{kind=\"backbone\"}[$__range] @ end()))",
+     "legendFormat": "{{name}}",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ],
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bps",
+     "min": 0,
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "axisSoftMax": 5
+     }
+    },
+    "overrides": []
+   },
+   "id": 9
+  },
+  {
+   "type": "table",
+   "title": "Every link",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 29,
+    "w": 24,
+    "h": 14
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "lab:link_up",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "lab:interface_tx_bps{dir=\"ab\"}",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (link) (lab:interface_tx_bps{dir=\"ba\"})",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (link) (lab:interface_problems_pps{kind=\"backbone\"})",
+     "legendFormat": "",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "options": {
+    "cellHeight": "sm",
+    "sortBy": [
+     {
+      "displayName": "A to B",
+      "desc": true
+     }
+    ]
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "left"
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "State"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "0": {
+            "text": "DOWN",
+            "color": "#dc3c3d"
+           },
+           "1": {
+            "text": "up",
+            "color": "#0aac23"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       },
+       {
+        "id": "custom.width",
+        "value": 80
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "A to B"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "bps"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "B to A"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "bps"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Errors and drops"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "pps"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "joinByField",
+     "options": {
+      "byField": "link",
+      "mode": "outer"
+     }
+    },
+    {
+     "id": "filterFieldsByName",
+     "options": {
+      "include": {
+       "names": [
+        "link",
+        "name",
+        "Value #A",
+        "Value #B",
+        "Value #C",
+        "Value #D"
+       ]
+      }
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "link": 0,
+       "name": 1,
+       "Value #A": 2,
+       "Value #B": 3,
+       "Value #C": 4,
+       "Value #D": 5
+      },
+      "renameByName": {
+       "link": "Link",
+       "name": "A > B",
+       "Value #A": "State",
+       "Value #B": "A to B",
+       "Value #C": "B to A",
+       "Value #D": "Errors and drops"
+      }
+     }
+    }
+   ],
+   "id": 10
+  }
+ ],
+ "links": [
+  {
+   "type": "dashboards",
+   "tags": [
+    "backbone20"
+   ],
+   "title": "Dashboards",
+   "asDropdown": false,
+   "includeVars": false,
+   "keepTime": true
+  }
+ ]
+}

@@ -522,6 +522,8 @@ Two of these differ from the model's primary paths because plain IS-IS lets a pa
 | `address_plan.md` | every link with interface, address and km, and the DNS steering hosts |
 | `topology.png` | topology on the US map; small circles are link numbers |
 | `build_lab.py` | generates all of the above and re-checks the model's rules (DC degree 4, 2 disjoint paths per DC pair). Change `LINKS`, `RRS`, `HOSTS`, `ISPS`, `EDGES` or `POPS` and run `python3 build_lab.py` (needs `networkx matplotlib pyshp`) |
+| `monitoring/` | Prometheus and Grafana for this lab, see [its README](monitoring/README.md) |
+| `build_monitoring.py` | generates the files in `monitoring/`; `build_lab.py` runs it |
 | `dns_steering.png`, `dns_steering.svg` | how DNS steering works, normal and with web4 down. Drawn by hand, so update the SVG if you change `HOSTS` or a `GLB_` setting |
 
 In each `frr.conf`, `router isis CORE` comes before the interfaces on purpose: FRR rejects an interface metric above 63 until `metric-style wide` is set.
@@ -587,6 +589,19 @@ sudo docker exec clab-backbone20-N1 vtysh -c "conf t" -c "interface eth4" -c "no
 - The page has no login and listens on all of the VM's interfaces.
 
 More in the [containerlab graph docs](https://containerlab.dev/cmd/graph/).
+
+## Monitor it with Grafana
+
+Prometheus and Grafana can run beside the lab: a live map with link state and load, IS-IS neighbors, BGP and BFD sessions, traffic per link, and alerts. With the lab deployed:
+
+```bash
+cd monitoring
+sudo docker compose up -d --force-recreate      # run it again after every containerlab deploy
+```
+
+Open http://localhost:3000 on the Mac. Setup, dashboards and troubleshooting are in [monitoring/README.md](monitoring/README.md).
+
+[![Grafana overview with one link down](monitoring/overview.png)](monitoring/README.md)
 
 ## Open up data center nodes
 
