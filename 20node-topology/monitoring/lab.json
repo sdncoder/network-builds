@@ -1,0 +1,772 @@
+{
+ "nodes": [
+  "N1",
+  "N2",
+  "N3",
+  "N4",
+  "N5",
+  "N6",
+  "N7",
+  "N8",
+  "N9",
+  "N10",
+  "N11",
+  "N12",
+  "N13",
+  "N14",
+  "N15",
+  "N16",
+  "N17",
+  "N18",
+  "N19",
+  "N20"
+ ],
+ "interfaces": [
+  {
+   "node": "N1",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "1",
+   "peer": "N2",
+   "name": "N1 > N2",
+   "dir": "ab"
+  },
+  {
+   "node": "N2",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "1",
+   "peer": "N1",
+   "name": "N2 > N1",
+   "dir": "ba"
+  },
+  {
+   "node": "N1",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "2",
+   "peer": "N3",
+   "name": "N1 > N3",
+   "dir": "ab"
+  },
+  {
+   "node": "N3",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "2",
+   "peer": "N1",
+   "name": "N3 > N1",
+   "dir": "ba"
+  },
+  {
+   "node": "N1",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "3",
+   "peer": "N6",
+   "name": "N1 > N6",
+   "dir": "ab"
+  },
+  {
+   "node": "N6",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "3",
+   "peer": "N1",
+   "name": "N6 > N1",
+   "dir": "ba"
+  },
+  {
+   "node": "N1",
+   "device": "eth4",
+   "kind": "backbone",
+   "link": "4",
+   "peer": "N7",
+   "name": "N1 > N7",
+   "dir": "ab"
+  },
+  {
+   "node": "N7",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "4",
+   "peer": "N1",
+   "name": "N7 > N1",
+   "dir": "ba"
+  },
+  {
+   "node": "N2",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "5",
+   "peer": "N3",
+   "name": "N2 > N3",
+   "dir": "ab"
+  },
+  {
+   "node": "N3",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "5",
+   "peer": "N2",
+   "name": "N3 > N2",
+   "dir": "ba"
+  },
+  {
+   "node": "N2",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "6",
+   "peer": "N6",
+   "name": "N2 > N6",
+   "dir": "ab"
+  },
+  {
+   "node": "N6",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "6",
+   "peer": "N2",
+   "name": "N6 > N2",
+   "dir": "ba"
+  },
+  {
+   "node": "N3",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "7",
+   "peer": "N5",
+   "name": "N3 > N5",
+   "dir": "ab"
+  },
+  {
+   "node": "N5",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "7",
+   "peer": "N3",
+   "name": "N5 > N3",
+   "dir": "ba"
+  },
+  {
+   "node": "N4",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "8",
+   "peer": "N11",
+   "name": "N4 > N11",
+   "dir": "ab"
+  },
+  {
+   "node": "N11",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "8",
+   "peer": "N4",
+   "name": "N11 > N4",
+   "dir": "ba"
+  },
+  {
+   "node": "N4",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "9",
+   "peer": "N12",
+   "name": "N4 > N12",
+   "dir": "ab"
+  },
+  {
+   "node": "N12",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "9",
+   "peer": "N4",
+   "name": "N12 > N4",
+   "dir": "ba"
+  },
+  {
+   "node": "N4",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "10",
+   "peer": "N13",
+   "name": "N4 > N13",
+   "dir": "ab"
+  },
+  {
+   "node": "N13",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "10",
+   "peer": "N4",
+   "name": "N13 > N4",
+   "dir": "ba"
+  },
+  {
+   "node": "N4",
+   "device": "eth4",
+   "kind": "backbone",
+   "link": "11",
+   "peer": "N15",
+   "name": "N4 > N15",
+   "dir": "ab"
+  },
+  {
+   "node": "N15",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "11",
+   "peer": "N4",
+   "name": "N15 > N4",
+   "dir": "ba"
+  },
+  {
+   "node": "N5",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "12",
+   "peer": "N8",
+   "name": "N5 > N8",
+   "dir": "ab"
+  },
+  {
+   "node": "N8",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "12",
+   "peer": "N5",
+   "name": "N8 > N5",
+   "dir": "ba"
+  },
+  {
+   "node": "N5",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "13",
+   "peer": "N16",
+   "name": "N5 > N16",
+   "dir": "ab"
+  },
+  {
+   "node": "N16",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "13",
+   "peer": "N5",
+   "name": "N16 > N5",
+   "dir": "ba"
+  },
+  {
+   "node": "N6",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "14",
+   "peer": "N7",
+   "name": "N6 > N7",
+   "dir": "ab"
+  },
+  {
+   "node": "N7",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "14",
+   "peer": "N6",
+   "name": "N7 > N6",
+   "dir": "ba"
+  },
+  {
+   "node": "N7",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "15",
+   "peer": "N10",
+   "name": "N7 > N10",
+   "dir": "ab"
+  },
+  {
+   "node": "N10",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "15",
+   "peer": "N7",
+   "name": "N10 > N7",
+   "dir": "ba"
+  },
+  {
+   "node": "N7",
+   "device": "eth4",
+   "kind": "backbone",
+   "link": "16",
+   "peer": "N16",
+   "name": "N7 > N16",
+   "dir": "ab"
+  },
+  {
+   "node": "N16",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "16",
+   "peer": "N7",
+   "name": "N16 > N7",
+   "dir": "ba"
+  },
+  {
+   "node": "N8",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "17",
+   "peer": "N9",
+   "name": "N8 > N9",
+   "dir": "ab"
+  },
+  {
+   "node": "N9",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "17",
+   "peer": "N8",
+   "name": "N9 > N8",
+   "dir": "ba"
+  },
+  {
+   "node": "N8",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "18",
+   "peer": "N12",
+   "name": "N8 > N12",
+   "dir": "ab"
+  },
+  {
+   "node": "N12",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "18",
+   "peer": "N8",
+   "name": "N12 > N8",
+   "dir": "ba"
+  },
+  {
+   "node": "N8",
+   "device": "eth4",
+   "kind": "backbone",
+   "link": "19",
+   "peer": "N16",
+   "name": "N8 > N16",
+   "dir": "ab"
+  },
+  {
+   "node": "N16",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "19",
+   "peer": "N8",
+   "name": "N16 > N8",
+   "dir": "ba"
+  },
+  {
+   "node": "N9",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "20",
+   "peer": "N10",
+   "name": "N9 > N10",
+   "dir": "ab"
+  },
+  {
+   "node": "N10",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "20",
+   "peer": "N9",
+   "name": "N10 > N9",
+   "dir": "ba"
+  },
+  {
+   "node": "N9",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "21",
+   "peer": "N20",
+   "name": "N9 > N20",
+   "dir": "ab"
+  },
+  {
+   "node": "N20",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "21",
+   "peer": "N9",
+   "name": "N20 > N9",
+   "dir": "ba"
+  },
+  {
+   "node": "N10",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "22",
+   "peer": "N11",
+   "name": "N10 > N11",
+   "dir": "ab"
+  },
+  {
+   "node": "N11",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "22",
+   "peer": "N10",
+   "name": "N11 > N10",
+   "dir": "ba"
+  },
+  {
+   "node": "N10",
+   "device": "eth4",
+   "kind": "backbone",
+   "link": "23",
+   "peer": "N16",
+   "name": "N10 > N16",
+   "dir": "ab"
+  },
+  {
+   "node": "N16",
+   "device": "eth4",
+   "kind": "backbone",
+   "link": "23",
+   "peer": "N10",
+   "name": "N16 > N10",
+   "dir": "ba"
+  },
+  {
+   "node": "N11",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "24",
+   "peer": "N19",
+   "name": "N11 > N19",
+   "dir": "ab"
+  },
+  {
+   "node": "N19",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "24",
+   "peer": "N11",
+   "name": "N19 > N11",
+   "dir": "ba"
+  },
+  {
+   "node": "N12",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "25",
+   "peer": "N13",
+   "name": "N12 > N13",
+   "dir": "ab"
+  },
+  {
+   "node": "N13",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "25",
+   "peer": "N12",
+   "name": "N13 > N12",
+   "dir": "ba"
+  },
+  {
+   "node": "N13",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "26",
+   "peer": "N14",
+   "name": "N13 > N14",
+   "dir": "ab"
+  },
+  {
+   "node": "N14",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "26",
+   "peer": "N13",
+   "name": "N14 > N13",
+   "dir": "ba"
+  },
+  {
+   "node": "N14",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "27",
+   "peer": "N17",
+   "name": "N14 > N17",
+   "dir": "ab"
+  },
+  {
+   "node": "N17",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "27",
+   "peer": "N14",
+   "name": "N17 > N14",
+   "dir": "ba"
+  },
+  {
+   "node": "N14",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "28",
+   "peer": "N20",
+   "name": "N14 > N20",
+   "dir": "ab"
+  },
+  {
+   "node": "N20",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "28",
+   "peer": "N14",
+   "name": "N20 > N14",
+   "dir": "ba"
+  },
+  {
+   "node": "N15",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "29",
+   "peer": "N17",
+   "name": "N15 > N17",
+   "dir": "ab"
+  },
+  {
+   "node": "N17",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "29",
+   "peer": "N15",
+   "name": "N17 > N15",
+   "dir": "ba"
+  },
+  {
+   "node": "N15",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "30",
+   "peer": "N19",
+   "name": "N15 > N19",
+   "dir": "ab"
+  },
+  {
+   "node": "N19",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "30",
+   "peer": "N15",
+   "name": "N19 > N15",
+   "dir": "ba"
+  },
+  {
+   "node": "N17",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "31",
+   "peer": "N18",
+   "name": "N17 > N18",
+   "dir": "ab"
+  },
+  {
+   "node": "N18",
+   "device": "eth1",
+   "kind": "backbone",
+   "link": "31",
+   "peer": "N17",
+   "name": "N18 > N17",
+   "dir": "ba"
+  },
+  {
+   "node": "N17",
+   "device": "eth4",
+   "kind": "backbone",
+   "link": "32",
+   "peer": "N20",
+   "name": "N17 > N20",
+   "dir": "ab"
+  },
+  {
+   "node": "N20",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "32",
+   "peer": "N17",
+   "name": "N20 > N17",
+   "dir": "ba"
+  },
+  {
+   "node": "N18",
+   "device": "eth2",
+   "kind": "backbone",
+   "link": "33",
+   "peer": "N19",
+   "name": "N18 > N19",
+   "dir": "ab"
+  },
+  {
+   "node": "N19",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "33",
+   "peer": "N18",
+   "name": "N19 > N18",
+   "dir": "ba"
+  },
+  {
+   "node": "N18",
+   "device": "eth3",
+   "kind": "backbone",
+   "link": "34",
+   "peer": "N20",
+   "name": "N18 > N20",
+   "dir": "ab"
+  },
+  {
+   "node": "N20",
+   "device": "eth4",
+   "kind": "backbone",
+   "link": "34",
+   "peer": "N18",
+   "name": "N20 > N18",
+   "dir": "ba"
+  },
+  {
+   "node": "N4",
+   "device": "eth5",
+   "kind": "host",
+   "link": "",
+   "peer": "web4",
+   "name": "N4 > web4",
+   "dir": ""
+  },
+  {
+   "node": "N16",
+   "device": "eth5",
+   "kind": "host",
+   "link": "",
+   "peer": "web16",
+   "name": "N16 > web16",
+   "dir": ""
+  },
+  {
+   "node": "N7",
+   "device": "eth5",
+   "kind": "host",
+   "link": "",
+   "peer": "dns7",
+   "name": "N7 > dns7",
+   "dir": ""
+  },
+  {
+   "node": "N17",
+   "device": "eth5",
+   "kind": "host",
+   "link": "",
+   "peer": "dns17",
+   "name": "N17 > dns17",
+   "dir": ""
+  },
+  {
+   "node": "N2",
+   "device": "eth4",
+   "kind": "host",
+   "link": "",
+   "peer": "client2",
+   "name": "N2 > client2",
+   "dir": ""
+  },
+  {
+   "node": "N18",
+   "device": "eth4",
+   "kind": "host",
+   "link": "",
+   "peer": "client18",
+   "name": "N18 > client18",
+   "dir": ""
+  },
+  {
+   "node": "N2",
+   "device": "eth5",
+   "kind": "host",
+   "link": "",
+   "peer": "pop2",
+   "name": "N2 > pop2",
+   "dir": ""
+  },
+  {
+   "node": "N18",
+   "device": "eth5",
+   "kind": "host",
+   "link": "",
+   "peer": "pop18",
+   "name": "N18 > pop18",
+   "dir": ""
+  },
+  {
+   "node": "N2",
+   "device": "eth6",
+   "kind": "isp",
+   "link": "E1",
+   "peer": "isp1",
+   "name": "N2 > isp1",
+   "dir": ""
+  },
+  {
+   "node": "N3",
+   "device": "eth4",
+   "kind": "isp",
+   "link": "E2",
+   "peer": "isp1",
+   "name": "N3 > isp1",
+   "dir": ""
+  },
+  {
+   "node": "N18",
+   "device": "eth6",
+   "kind": "isp",
+   "link": "E3",
+   "peer": "isp2",
+   "name": "N18 > isp2",
+   "dir": ""
+  },
+  {
+   "node": "N19",
+   "device": "eth4",
+   "kind": "isp",
+   "link": "E4",
+   "peer": "isp2",
+   "name": "N19 > isp2",
+   "dir": ""
+  }
+ ],
+ "bgp_peers": {
+  "10.0.0.1": "N1",
+  "10.0.0.2": "N2",
+  "10.0.0.3": "N3",
+  "10.0.0.4": "N4",
+  "10.0.0.5": "N5",
+  "10.0.0.6": "N6",
+  "10.0.0.7": "N7",
+  "10.0.0.8": "N8",
+  "10.0.0.9": "N9",
+  "10.0.0.10": "N10",
+  "10.0.0.11": "N11",
+  "10.0.0.12": "N12",
+  "10.0.0.13": "N13",
+  "10.0.0.14": "N14",
+  "10.0.0.15": "N15",
+  "10.0.0.16": "N16",
+  "10.0.0.17": "N17",
+  "10.0.0.18": "N18",
+  "10.0.0.19": "N19",
+  "10.0.0.20": "N20",
+  "100.64.1.1": "isp1",
+  "100.64.2.1": "isp1",
+  "100.64.3.1": "isp2",
+  "100.64.4.1": "isp2"
+ }
+}

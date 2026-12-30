@@ -1,0 +1,202 @@
+[
+ {
+  "targets": [
+   "clab-backbone20-N1:9342"
+  ],
+  "labels": {
+   "node": "N1",
+   "metro": "Seattle",
+   "role": "data center"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N2:9342"
+  ],
+  "labels": {
+   "node": "N2",
+   "metro": "San Francisco",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N3:9342"
+  ],
+  "labels": {
+   "node": "N3",
+   "metro": "Los Angeles",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N4:9342"
+  ],
+  "labels": {
+   "node": "N4",
+   "metro": "Chicago",
+   "role": "data center"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N5:9342"
+  ],
+  "labels": {
+   "node": "N5",
+   "metro": "Phoenix",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N6:9342"
+  ],
+  "labels": {
+   "node": "N6",
+   "metro": "Salt Lake City",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N7:9342"
+  ],
+  "labels": {
+   "node": "N7",
+   "metro": "Denver",
+   "role": "route reflector"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N8:9342"
+  ],
+  "labels": {
+   "node": "N8",
+   "metro": "Dallas",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N9:9342"
+  ],
+  "labels": {
+   "node": "N9",
+   "metro": "Houston",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N10:9342"
+  ],
+  "labels": {
+   "node": "N10",
+   "metro": "Kansas City",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N11:9342"
+  ],
+  "labels": {
+   "node": "N11",
+   "metro": "Minneapolis",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N12:9342"
+  ],
+  "labels": {
+   "node": "N12",
+   "metro": "St. Louis",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N13:9342"
+  ],
+  "labels": {
+   "node": "N13",
+   "metro": "Nashville",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N14:9342"
+  ],
+  "labels": {
+   "node": "N14",
+   "metro": "Atlanta",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N15:9342"
+  ],
+  "labels": {
+   "node": "N15",
+   "metro": "Cleveland",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N16:9342"
+  ],
+  "labels": {
+   "node": "N16",
+   "metro": "Albuquerque",
+   "role": "data center"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N17:9342"
+  ],
+  "labels": {
+   "node": "N17",
+   "metro": "Washington DC",
+   "role": "route reflector"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N18:9342"
+  ],
+  "labels": {
+   "node": "N18",
+   "metro": "New York",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N19:9342"
+  ],
+  "labels": {
+   "node": "N19",
+   "metro": "Boston",
+   "role": "transit"
+  }
+ },
+ {
+  "targets": [
+   "clab-backbone20-N20:9342"
+  ],
+  "labels": {
+   "node": "N20",
+   "metro": "Miami",
+   "role": "data center"
+  }
+ }
+]

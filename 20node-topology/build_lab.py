@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate the 20-node, 4-DC FRR containerlab lab: topology file, FRR configs,
-address plan and drawing.
+address plan, drawing and monitoring (see build_monitoring.py).
 
 The nodes, metros and 34 links come from the NetworkX model in
 sdncoder/network-graphs, 20node-4dc-model/backbone_20node_model.py
@@ -17,6 +17,8 @@ import os
 import urllib.request
 import zipfile
 from pathlib import Path
+
+import build_monitoring
 
 HERE = Path(__file__).resolve().parent
 LAB = "backbone20"
@@ -439,6 +441,21 @@ def build():
         rows.append(f"| {d['user']} | internet user | {d['net']}.10/24 | {isp} {user_if[isp]} | "
                     f"{d['net']}.1/24 |")
     (HERE / "address_plan.md").write_text("\n".join(rows) + "\n")
+
+    # monitoring: what every router port and BGP peer is, so the dashboards can use names
+    ports = []
+    for k, a, ia, _, b, ib, _, _ in link_rows:
+        ports += [(a, ia, "backbone", str(k), b, "ab"), (b, ib, "backbone", str(k), a, "ba")]
+    ports += [(e, host_if[h], "host", "", h, "") for h, (e, _) in HOSTS.items()]
+    ports += [(n, pop_if[h], "host", "", h, "") for h, n in POPS.items()]
+    ports += [(n, e["if"], "isp", f"E{e['k']}", e["isp"], "") for n, e in edges.items()]
+    peers = {f"10.0.0.{num(n)}": n for n in NODES} | {e["isp_ip"]: e["isp"] for e in edges.values()}
+    build_monitoring.build(
+        LAB, NODES, SITES,
+        {n: "data center" if n in DCS else "route reflector" if n in RRS else "transit" for n in NODES},
+        [dict(node=n, device=i, kind=kind, link=link, peer=p, name=f"{n} > {p}", dir=d)
+         for n, i, kind, link, p, d in ports],
+        peers, sum(len(NODES) - 1 if n in RRS else len(RRS) for n in NODES) + len(edges))
     return ifaces
 
 
@@ -769,4 +786,4 @@ if __name__ == "__main__":
         print(f"{a}-{b}: {k} node-disjoint paths, IS-IS best {'-'.join(p)} ({km:,} km)")
     build()
     draw()
-    print("wrote", f"{LAB}.clab.yml", "configs/", "address_plan.md", "topology.png")
+    print("wrote", f"{LAB}.clab.yml", "configs/", "address_plan.md", "topology.png", "monitoring/")
